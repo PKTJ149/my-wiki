@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUCBS — Milestone 1: Design Phase</title>
+<style>
+  :root {
+    --red: #B5121B;
+    --red-dark: #8B0E14;
+    --red-light: #F5E6E7;
+    --navy: #0D1B2A;
+    --navy-mid: #1A2E45;
+    --slate: #2D4A6A;
+    --blue-muted: #4A7098;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --text: #1A2435;
+    --text-muted: #5A6B7D;
+    --border: #D9E2EC;
+    --orange: #D4620A;
+    --orange-light: #FEF0E6;
+    --green: #1A7A4A;
+    --green-light: #E6F5ED;
+    --yellow: #8A6800;
+    --yellow-light: #FEF9E6;
+    --critical: #B5121B;
+    --critical-bg: #F5E6E7;
+    --high: #D4620A;
+    --high-bg: #FEF0E6;
+    --medium: #8A6800;
+    --medium-bg: #FEF9E6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .site-header .logo {
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    opacity: 0.9;
+  }
+  .site-header .logo span { color: var(--red); }
+  .header-nav {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  .header-nav a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .header-nav a:hover { color: #fff; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--slate) 100%);
+    color: #fff;
+    padding: 3.5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(181,18,27,0.12);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: rgba(181,18,27,0.08);
+  }
+  .milestone-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+  .milestone-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: #F4A0A5; }
+  .hero .subtitle {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 2rem;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+  }
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: rgba(255,255,255,0.75);
+  }
+  .hero-meta-item strong { color: #fff; font-weight: 700; }
+  .hero-divider { width: 1px; height: 16px; background: rgba(255,255,255,0.2); }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  main { padding: 2.5rem 0 4rem; }
+  section { margin-bottom: 2.5rem; }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 16px;
+    background: var(--red);
+    border-radius: 2px;
+  }
+
+  /* ── METRIC CARDS ── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .metric-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--red-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.2rem;
+  }
+  .metric-value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .metric-value small { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  /* ── MILESTONE PROGRESS ── */
+  .milestone-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    padding: 1.5rem 1rem 1rem;
+    position: relative;
+    overflow-x: auto;
+  }
+  .milestone-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    min-width: 120px;
+  }
+  .milestone-item::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    right: -50%;
+    height: 3px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .milestone-item:last-child::before { display: none; }
+  .m-dot {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin: 0 auto 0.5rem;
+    position: relative;
+    z-index: 1;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--border);
+  }
+  .milestone-item.active .m-dot {
+    background: var(--red);
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--red), 0 0 0 5px rgba(181,18,27,0.2);
+  }
+  .milestone-item.active::before { background: var(--border); }
+  .m-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+  .milestone-item.active .m-label { color: var(--red); }
+  .m-day { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .m-payment {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+  .milestone-item.active .m-payment { color: var(--red); font-weight: 600; }
+
+  /* ── DELIVERABLES ── */
+  .deliverable-list { list-style: none; }
+  .deliverable-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .deliverable-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .d-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .deliverable-item.checked .d-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .d-check svg { display: none; }
+  .deliverable-item.checked .d-check svg { display: block; }
+  .d-content {}
+  .d-name { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+  .d-desc { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .d-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.4rem;
+    background: var(--red-light);
+    color: var(--red);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; }
+  .timeline-phase { margin-bottom: 0; }
+  .tl-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tl-header + .tl-body { border-radius: 0 0 8px 8px; }
+  .tl-phase-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+  }
+  .tl-phase-title { font-weight: 700; font-size: 0.95rem; flex: 1; }
+  .tl-days {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tl-chevron {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+  }
+  .tl-header.collapsed .tl-chevron { transform: rotate(-90deg); }
+  .tl-body {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    background: var(--card);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    max-height: 2000px;
+  }
+  .tl-body.collapsed { max-height: 0; }
+  .tl-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .tl-row:last-child { border-bottom: none; }
+  .tl-day-range {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--red);
+    width: 90px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .tl-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+    margin-top: 6px;
+    margin-right: 0.75rem;
+  }
+  .tl-content {}
+  .tl-task { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .tl-items { list-style: none; }
+  .tl-items li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 0.15rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+  .tl-items li::before { content: '–'; color: var(--border); flex-shrink: 0; }
+  .critical-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--red);
+    background: var(--red-light);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-left: 0.5rem;
+  }
+  .buffer-row { background: rgba(181,18,27,0.03); }
+  .buffer-row .tl-day-range { color: var(--text-muted); }
+  .buffer-row .tl-dot { background: var(--text-muted); }
+
+  /* ── STAKEHOLDERS ── */
+  .stakeholder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .stakeholder-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .stakeholder-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .stakeholder-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.2rem; }
+  .stakeholder-role { font-size: 0.78rem; color: var(--text-muted); }
+  .stakeholder-tag {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    background: #EBF2FA;
+    color: var(--blue-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── CRITICAL ACTIONS ── */
+  .critical-actions-box {
+    background: var(--red-light);
+    border: 1.5px solid #E8B0B3;
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+  .critical-actions-box .box-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--red-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 1rem;
+  }
+  .action-list { list-style: none; }
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(181,18,27,0.12);
+  }
+  .action-item:last-child { border-bottom: none; }
+  .action-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .action-text { font-size: 0.88rem; color: var(--red-dark); font-weight: 500; }
+  .action-text strong { font-weight: 800; }
+
+  /* ── RISK TABLE ── */
+  .risk-table { width: 100%; border-collapse: collapse; }
+  .risk-table th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 2px solid var(--border);
+    background: var(--bg);
+  }
+  .risk-table td {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .risk-table tr:last-child td { border-bottom: none; }
+  .risk-table tr:hover td { background: var(--bg); }
+  .risk-id { font-weight: 700; font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+  .risk-name { font-weight: 600; }
+  .risk-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .risk-score {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .score-critical { background: var(--critical-bg); color: var(--critical); }
+  .score-high { background: var(--high-bg); color: var(--high); }
+  .score-medium { background: var(--medium-bg); color: var(--medium); }
+  .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .badge-critical { background: var(--critical-bg); color: var(--critical); }
+  .badge-high { background: var(--high-bg); color: var(--high); }
+  .badge-medium { background: var(--medium-bg); color: var(--medium); }
+  .risk-mitigation { font-size: 0.78rem; color: var(--text-muted); }
+
+  /* ── MODULE CARDS ── */
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+  .module-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .module-card:hover {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(181,18,27,0.08);
+  }
+  .module-req {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--red);
+    margin-bottom: 0.3rem;
+  }
+  .module-name { font-weight: 700; font-size: 0.88rem; line-height: 1.3; }
+  .module-count {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.78rem;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+
+  /* ── UTILITY ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  @media (max-width: 680px) {
+    .two-col { grid-template-columns: 1fr; }
+    .header-nav { display: none; }
+    .risk-table { display: block; overflow-x: auto; }
+  }
+  .note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.6rem;
+    font-style: italic;
+  }
+  .scroll-anchor { scroll-margin-top: 72px; }
+</style>
+</head>
+<body>
+
+<!-- SITE HEADER -->
+<header class="site-header">
+  <div class="logo"><span>TUCBS</span> — Thammasat University Credit Bank System</div>
+  <nav>
+    <ul class="header-nav">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#deliverables">Deliverables</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#risks">Risks</a></li>
+      <li><a href="#modules">Modules</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="milestone-badge">
+    <span class="dot"></span>
+    Milestone 1 — Design Phase
+  </div>
+  <h1>TUCBS <span>Milestone 1</span><br>Design Phase Plan</h1>
+  <p class="subtitle">Thammasat University Credit Bank System &nbsp;·&nbsp; Government Fixed-Price Contract</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">📅 <strong>Days 1–84</strong> of 240</div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">💰 <strong>฿1,521,000</strong> payment trigger (20%)</div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">🏫 <strong>Client:</strong> Thammasat University</div>
+    <div class="hero-divider"></div>
+    <div class="hero-meta-item">📋 <strong>TOR v1.2</strong></div>
+  </div>
+</div>
+
+<main>
+<div class="container">
+
+  <!-- SECTION: OVERVIEW METRICS -->
+  <section id="overview" class="scroll-anchor">
+    <div class="section-title">Milestone 1 Overview</div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-icon">📅</div>
+        <div>
+          <div class="metric-label">Total Duration</div>
+          <div class="metric-value">84 <small>calendar days</small></div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⚙️</div>
+        <div>
+          <div class="metric-label">Active Work Window</div>
+          <div class="metric-value">Days 1–70 <small>(70 days)</small></div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⏳</div>
+        <div>
+          <div class="metric-label">Bureaucratic Buffer</div>
+          <div class="metric-value">Days 71–84 <small>(14 days)</small></div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">💰</div>
+        <div>
+          <div class="metric-label">Payment on Sign-off</div>
+          <div class="metric-value">฿1,521,000 <small>20% of total</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: PROJECT MILESTONE MAP -->
+  <section>
+    <div class="section-title">Project Milestone Map</div>
+    <div class="card">
+      <div class="milestone-track">
+        <div class="milestone-item active">
+          <div class="m-dot">M1</div>
+          <div class="m-label">Design</div>
+          <div class="m-day">Day 84</div>
+          <div class="m-payment">฿1,521,000</div>
+        </div>
+        <div class="milestone-item">
+          <div class="m-dot">M2</div>
+          <div class="m-label">Development</div>
+          <div class="m-day">Day 168</div>
+          <div class="m-payment">฿2,281,500</div>
+        </div>
+        <div class="milestone-item">
+          <div class="m-dot">M3</div>
+          <div class="m-label">UAT</div>
+          <div class="m-day">Day 210</div>
+          <div class="m-payment">฿2,281,500</div>
+        </div>
+        <div class="milestone-item">
+          <div class="m-dot">M4</div>
+          <div class="m-label">Go-Live</div>
+          <div class="m-day">Day 240</div>
+          <div class="m-payment">฿1,521,000</div>
+        </div>
+      </div>
+      <p class="note" style="padding: 0 1rem 1rem;">Total contract: ฿7,605,000 over 240 calendar days &nbsp;·&nbsp; M1 active now</p>
+    </div>
+  </section>
+
+  <!-- SECTION: DELIVERABLES -->
+  <section id="deliverables" class="scroll-anchor">
+    <div class="section-title">M1 Acceptance Gate — Required Deliverables</div>
+    <div class="card">
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">All 4 deliverables must be signed by TU Committee to trigger M1 payment. Click to toggle status.</p>
+      <ul class="deliverable-list" id="deliverableList">
+        <li class="deliverable-item" onclick="toggleDeliverable(this)">
+          <div class="d-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="d-content">
+            <div class="d-name">Functional Specification Document (FSD)</div>
+            <div class="d-desc">User stories, use cases, and acceptance criteria for all 10+ modules. Days 43–55.</div>
+            <div class="d-tag">Primary Deliverable</div>
+          </div>
+        </li>
+        <li class="deliverable-item" onclick="toggleDeliverable(this)">
+          <div class="d-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="d-content">
+            <div class="d-name">System Architecture Document</div>
+            <div class="d-desc">Logical architecture, physical architecture, and network diagrams. Days 50–60.</div>
+            <div class="d-tag">Primary Deliverable</div>
+          </div>
+        </li>
+        <li class="deliverable-item" onclick="toggleDeliverable(this)">
+          <div class="d-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="d-content">
+            <div class="d-name">Database Schema Design</div>
+            <div class="d-desc">Full schema for all modules including relationships, PDPA data fields, and audit log structure. Days 55–63.</div>
+            <div class="d-tag">Primary Deliverable</div>
+          </div>
+        </li>
+        <li class="deliverable-item" onclick="toggleDeliverable(this)">
+          <div class="d-check">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="d-content">
+            <div class="d-name">UX/UI Wireframes</div>
+            <div class="d-desc">All modules, all 6 user roles: Student, Alumni, External Learner, Faculty, Staff, Admin. Days 58–70.</div>
+            <div class="d-tag">Primary Deliverable</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SECTION: TIMELINE -->
+  <section id="timeline" class="scroll-anchor">
+    <div class="section-title">Phase 1 — Detailed Timeline</div>
+    <div class="timeline">
+
+      <!-- Phase: Initiation -->
+      <div class="timeline-phase">
+        <div class="tl-header" onclick="togglePhase(this)">
+          <div>
+            <div class="tl-phase-label">Week 1–2</div>
+            <div class="tl-phase-title">Project Initiation</div>
+          </div>
+          <div class="tl-days">Days 1–14</div>
+          <div class="tl-chevron">▼</div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-row">
+            <div class="tl-day-range">Day 1–7</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Team Onboarding & Workspace Setup</div>
+              <ul class="tl-items">
+                <li>Finalize project team roster and assign roles</li>
+                <li>Provision development tools, project workspace, communication channels</li>
+                <li>Set up project tracking and documentation repository</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 7+</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Formal Kickoff Committee Meeting <span class="critical-flag">⚠ Critical</span></div>
+              <ul class="tl-items">
+                <li>Must be scheduled 7+ days in advance</li>
+                <li>Introduce project team to TU stakeholders</li>
+                <li>Sign project charter</li>
+                <li>Calendar-hold all 4 milestone review meetings</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 1–14</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Send API Integration Request Letters <span class="critical-flag">⚠ Day 1 Action</span></div>
+              <ul class="tl-items">
+                <li>Formal written request to Registrar's Office (student data API)</li>
+                <li>Formal written request to TUXSA (Student System API)</li>
+                <li>Formal written request to TU-NEXT (LMS integration)</li>
+                <li>Start Communication Log — document all requests with timestamps</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase: Requirements -->
+      <div class="timeline-phase">
+        <div class="tl-header" onclick="togglePhase(this)">
+          <div>
+            <div class="tl-phase-label">Week 3–8</div>
+            <div class="tl-phase-title">Requirements Gathering</div>
+          </div>
+          <div class="tl-days">Days 15–42</div>
+          <div class="tl-chevron">▼</div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-row">
+            <div class="tl-day-range">Day 15–28</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Stakeholder Interviews</div>
+              <ul class="tl-items">
+                <li>Registrar's Office — student records, data structure, API format</li>
+                <li>TUXSA — student management integration points</li>
+                <li>TU-NEXT — learning activity data and course catalog format</li>
+                <li>Academic Departments — credit requirements, transfer policies</li>
+                <li>IT Department — infrastructure, security, PDPA requirements</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 22–42</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Requirements Workshops & Process Mapping</div>
+              <ul class="tl-items">
+                <li>As-is / To-be process analysis for each module</li>
+                <li>Document all workflows: Credit accumulation, Transfer, Co-op matching</li>
+                <li>PDPA consent flow mapping</li>
+                <li>Identity resolution rules (students across multiple systems)</li>
+                <li>Signed meeting minutes after every session (scope creep prevention)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase: Document Drafting -->
+      <div class="timeline-phase">
+        <div class="tl-header" onclick="togglePhase(this)">
+          <div>
+            <div class="tl-phase-label">Week 9–14</div>
+            <div class="tl-phase-title">Document Drafting</div>
+          </div>
+          <div class="tl-days">Days 43–70</div>
+          <div class="tl-chevron">▼</div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-row">
+            <div class="tl-day-range">Day 43–55</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Functional Specification Document (FSD)</div>
+              <ul class="tl-items">
+                <li>User stories for all 10 module groups (83 total requirements)</li>
+                <li>Use cases with pre/post conditions</li>
+                <li>Acceptance criteria per requirement</li>
+                <li>Bug severity classification — must be signed by TU at M1</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 50–60</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">System Architecture Document</div>
+              <ul class="tl-items">
+                <li>Logical architecture (component diagram)</li>
+                <li>Physical architecture (deployment topology)</li>
+                <li>Network diagram and security zones</li>
+                <li>Technology stack decisions with ADRs</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 55–63</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Database Schema Design</div>
+              <ul class="tl-items">
+                <li>Entity-relationship diagrams for all modules</li>
+                <li>PDPA-compliant data fields, consent tables, audit log schema</li>
+                <li>Identity resolution tables (MDM)</li>
+                <li>Data retention policy embedded in schema design</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 58–70</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">UX/UI Wireframes</div>
+              <ul class="tl-items">
+                <li>All screens for all 10 modules</li>
+                <li>6 user roles: Student, Alumni, External Learner, Faculty, Staff, Admin</li>
+                <li>Responsive web layouts (Desktop + Mobile)</li>
+                <li>Thai language UI — all labels must be in Thai</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-day-range">Day 64–70</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Internal Review & Revision</div>
+              <ul class="tl-items">
+                <li>Cross-team review all 4 deliverables</li>
+                <li>QA check against TOR requirements</li>
+                <li>PDPA compliance checklist review</li>
+                <li>Final corrections before submission</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase: Buffer -->
+      <div class="timeline-phase">
+        <div class="tl-header" onclick="togglePhase(this)" style="background: var(--slate);">
+          <div>
+            <div class="tl-phase-label">Days 71–84</div>
+            <div class="tl-phase-title">Bureaucratic Buffer — Approval Process</div>
+          </div>
+          <div class="tl-days">14 days</div>
+          <div class="tl-chevron">▼</div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-row buffer-row">
+            <div class="tl-day-range">Day 71–73</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Submit Documents to TU Project Manager</div>
+              <ul class="tl-items"><li>Formal document submission (4 deliverables packaged)</li></ul>
+            </div>
+          </div>
+          <div class="tl-row buffer-row">
+            <div class="tl-day-range">Day 74–77</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">TU Internal Review</div>
+              <ul class="tl-items"><li>TU PM and IT team review documents internally</li></ul>
+            </div>
+          </div>
+          <div class="tl-row buffer-row">
+            <div class="tl-day-range">Day 78–80</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Document Routing to Committee</div>
+              <ul class="tl-items"><li>Documents forwarded to acceptance committee members</li></ul>
+            </div>
+          </div>
+          <div class="tl-row buffer-row">
+            <div class="tl-day-range">Day 81–83</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">Committee Review Meeting + Revision Requests</div>
+              <ul class="tl-items">
+                <li>Committee formally reviews and requests any revisions</li>
+                <li>Quick turnaround on revisions (same-day if possible)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tl-row buffer-row">
+            <div class="tl-day-range">Day 84</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-task">🎯 Final Sign-off → M1 Payment Triggered <span class="critical-flag">Payment Gate</span></div>
+              <ul class="tl-items">
+                <li>Committee signs acceptance letter</li>
+                <li>Invoice submitted: ฿1,521,000 (20%)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="two-col">
+
+    <!-- SECTION: STAKEHOLDERS -->
+    <section>
+      <div class="section-title">Stakeholder Interviews</div>
+      <div class="stakeholder-grid">
+        <div class="stakeholder-card">
+          <div class="stakeholder-icon">🏛️</div>
+          <div class="stakeholder-name">Registrar's Office</div>
+          <div class="stakeholder-role">Student records, transcript data, enrollment history</div>
+          <div class="stakeholder-tag">API Critical</div>
+        </div>
+        <div class="stakeholder-card">
+          <div class="stakeholder-icon">🎓</div>
+          <div class="stakeholder-name">TUXSA</div>
+          <div class="stakeholder-role">Student management system — active enrollment, status</div>
+          <div class="stakeholder-tag">API Critical</div>
+        </div>
+        <div class="stakeholder-card">
+          <div class="stakeholder-icon">💻</div>
+          <div class="stakeholder-name">TU-NEXT</div>
+          <div class="stakeholder-role">Learning management — online course activity data</div>
+          <div class="stakeholder-tag">Integration</div>
+        </div>
+        <div class="stakeholder-card">
+          <div class="stakeholder-icon">📚</div>
+          <div class="stakeholder-name">Academic Departments</div>
+          <div class="stakeholder-role">Credit policies, course equivalency, transfer rules</div>
+          <div class="stakeholder-tag">Requirements</div>
+        </div>
+        <div class="stakeholder-card">
+          <div class="stakeholder-icon">🛡️</div>
+          <div class="stakeholder-name">IT Department</div>
+          <div class="stakeholder-role">Infrastructure, security standards, PDPA compliance</div>
+          <div class="stakeholder-tag">Technical</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: CRITICAL ACTIONS -->
+    <section>
+      <div class="section-title">Critical Day-1 Actions</div>
+      <div class="critical-actions-box">
+        <div class="box-title">⚠️ Must Execute Immediately</div>
+        <ul class="action-list">
+          <li class="action-item">
+            <div class="action-num">1</div>
+            <div class="action-text">Send <strong>formal API request letters</strong> to Registrar, TUXSA, and TU-NEXT — triggers TOR Section 7 extension rights if APIs are denied</div>
+          </li>
+          <li class="action-item">
+            <div class="action-num">2</div>
+            <div class="action-text">Establish <strong>Communication Log</strong> — document all requests and responses with timestamps</div>
+          </li>
+          <li class="action-item">
+            <div class="action-num">3</div>
+            <div class="action-text">Schedule <strong>all 4 milestone committee review meetings</strong> at kickoff — calendar holds prevent RISK-004</div>
+          </li>
+          <li class="action-item">
+            <div class="action-num">4</div>
+            <div class="action-text">Assign <strong>dedicated Thai technical writer</strong> — all deliverables must be in Thai</div>
+          </li>
+          <li class="action-item">
+            <div class="action-num">5</div>
+            <div class="action-text">Define <strong>bug severity classification</strong> with TU signature — required for M3 payment gate</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- SECTION: RISKS -->
+  <section id="risks" class="scroll-anchor">
+    <div class="section-title">M1-Relevant Risk Register</div>
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th style="width:80px;">ID</th>
+            <th>Risk</th>
+            <th style="width:60px; text-align:center;">Score</th>
+            <th style="width:90px; text-align:center;">Level</th>
+            <th>Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="risk-id">RISK-001</div></td>
+            <td>
+              <div class="risk-name">TU Registrar API Not Available</div>
+              <div class="risk-desc">System integration blocked at development phase start</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-critical">15</div></td>
+            <td style="text-align:center;"><span class="badge badge-critical">Critical</span></td>
+            <td class="risk-mitigation">Formal written request Day 1. Follow up every 7 days. Activate TOR §7 extension if no API by Day 100.</td>
+          </tr>
+          <tr>
+            <td><div class="risk-id">RISK-002</div></td>
+            <td>
+              <div class="risk-name">TUXSA API Not Available</div>
+              <div class="risk-desc">Student data feed integration blocked</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-critical">12</div></td>
+            <td style="text-align:center;"><span class="badge badge-critical">Critical</span></td>
+            <td class="risk-mitigation">Formal request Day 1. Request sandbox environment separately. Escalate if no response within 14 days.</td>
+          </tr>
+          <tr>
+            <td><div class="risk-id">RISK-005</div></td>
+            <td>
+              <div class="risk-name">Verbal Scope Creep</div>
+              <div class="risk-desc">Undocumented features added without Change Request process</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-critical">12</div></td>
+            <td style="text-align:center;"><span class="badge badge-critical">Critical</span></td>
+            <td class="risk-mitigation">Enforce Change Management Plan strictly. Require signed meeting minutes after every session. Redirect verbal requests to formal CR form.</td>
+          </tr>
+          <tr>
+            <td><div class="risk-id">RISK-004</div></td>
+            <td>
+              <div class="risk-name">TU Committee Unavailable for Sign-off</div>
+              <div class="risk-desc">Potential 30-day payment delay per milestone</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-critical">9</div></td>
+            <td style="text-align:center;"><span class="badge badge-critical">Critical</span></td>
+            <td class="risk-mitigation">Secure confirmed calendar dates for all 4 reviews at kickoff. Send reminders 3 weeks and 1 week before each milestone.</td>
+          </tr>
+          <tr>
+            <td><div class="risk-id">RISK-012</div></td>
+            <td>
+              <div class="risk-name">Thai Documentation Effort Underestimated</div>
+              <div class="risk-desc">All TOR §8.2 deliverables must be in Thai language</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-high">6</div></td>
+            <td style="text-align:center;"><span class="badge badge-high">High</span></td>
+            <td class="risk-mitigation">Assign dedicated Thai technical writer from Day 1. Budget 20% additional effort. Review a sample document at M1.</td>
+          </tr>
+          <tr>
+            <td><div class="risk-id">RISK-003</div></td>
+            <td>
+              <div class="risk-name">TU-NEXT Integration Format Unknown</div>
+              <div class="risk-desc">Cannot design data exchange layer without format specification</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-high">6</div></td>
+            <td style="text-align:center;"><span class="badge badge-high">High</span></td>
+            <td class="risk-mitigation">Request integration format specification at kickoff Day 1. Use adapter pattern in architecture to handle unknown format.</td>
+          </tr>
+          <tr>
+            <td><div class="risk-id">RISK-006</div></td>
+            <td>
+              <div class="risk-name">PDPA Non-Compliance Discovered Late</div>
+              <div class="risk-desc">Costly redesign if data privacy issues found post-M1</div>
+            </td>
+            <td style="text-align:center;"><div class="risk-score score-high">5</div></td>
+            <td style="text-align:center;"><span class="badge badge-high">High</span></td>
+            <td class="risk-mitigation">PDPA compliance checklist review at M1 (and M2, M3). Design consent + data rights flows into M1 wireframes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION: MODULES -->
+  <section id="modules" class="scroll-anchor">
+    <div class="section-title">10 System Modules — FSD Must Cover All</div>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">The Functional Specification Document drafted in Days 43–55 must include user stories and acceptance criteria for all of these requirement groups.</p>
+    <div class="module-grid">
+      <div class="module-card">
+        <div class="module-req">REQ-101–109</div>
+        <div class="module-name">Credit Bank &amp; Learning Accumulation</div>
+        <div class="module-count">9 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-201–210</div>
+        <div class="module-name">Learner Profile Management</div>
+        <div class="module-count">10 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-301–310</div>
+        <div class="module-name">Identity Resolution &amp; Master Data (MDM)</div>
+        <div class="module-count">10 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-401–406</div>
+        <div class="module-name">Course &amp; Learning Pathway Management</div>
+        <div class="module-count">6 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-501–507</div>
+        <div class="module-name">Credit Transfer &amp; Workflow</div>
+        <div class="module-count">7 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-601–615</div>
+        <div class="module-name">Co-op &amp; MOU Matching Platform</div>
+        <div class="module-count">15 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-701–708</div>
+        <div class="module-name">Integration &amp; API Platform</div>
+        <div class="module-count">8 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-801–812</div>
+        <div class="module-name">Data Architecture &amp; PDPA Governance</div>
+        <div class="module-count">12 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-901–906</div>
+        <div class="module-name">Reporting &amp; Dashboard</div>
+        <div class="module-count">6 requirements</div>
+      </div>
+      <div class="module-card">
+        <div class="module-req">REQ-1001–1008</div>
+        <div class="module-name">AI-Ready Architecture (Phase 1 Foundation)</div>
+        <div class="module-count">8 requirements</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <strong>TUCBS</strong> — Thammasat University Credit Bank System &nbsp;·&nbsp;
+  Client: Thammasat University &nbsp;·&nbsp;
+  Contract: ฿7,605,000 fixed-price &nbsp;·&nbsp;
+  Duration: 240 calendar days &nbsp;·&nbsp;
+  TOR v1.2
+</footer>
+
+<script>
+  function toggleDeliverable(item) {
+    item.classList.toggle('checked');
+  }
+
+  function togglePhase(header) {
+    const body = header.nextElementSibling;
+    header.classList.toggle('collapsed');
+    body.classList.toggle('collapsed');
+  }
+</script>
+</body>
+</html>

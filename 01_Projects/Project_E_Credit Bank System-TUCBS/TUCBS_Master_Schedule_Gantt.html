@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUCBS Master Schedule — Gantt Chart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0f1117;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────── */
+  .header {
+    background: linear-gradient(135deg, #1e2435 0%, #161b2e 100%);
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 24px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 0.3px;
+  }
+  .header-left h1 span { color: #3b82f6; }
+  .header-left p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: #0f1117;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .stat-card .label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .value { font-size: 18px; font-weight: 700; color: #f1f5f9; margin-top: 4px; }
+  .stat-card .value.blue { color: #3b82f6; }
+  .stat-card .value.green { color: #22c55e; }
+
+  /* ── MILESTONE STRIP ────────────────────────────── */
+  .milestone-strip {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .ms-card {
+    flex: 1;
+    min-width: 180px;
+    background: #1e2435;
+    border: 1px solid #2d3748;
+    border-radius: 10px;
+    padding: 14px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ms-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 10px 0 0 10px;
+  }
+  .ms-card.m1::before { background: #3b82f6; }
+  .ms-card.m2::before { background: #8b5cf6; }
+  .ms-card.m3::before { background: #f97316; }
+  .ms-card.m4::before { background: #22c55e; }
+  .ms-card .ms-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+  }
+  .ms-card .ms-day { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+  .ms-card .ms-amount { font-size: 20px; font-weight: 700; color: #f1f5f9; margin-top: 6px; }
+  .ms-card .ms-pct { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .ms-card .ms-accept { font-size: 11px; color: #64748b; margin-top: 8px; line-height: 1.5; border-top: 1px solid #2d3748; padding-top: 8px; }
+
+  /* ── LEGEND ─────────────────────────────────────── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: #1e2435;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 14px 20px;
+    align-items: center;
+  }
+  .legend-title { font-size: 12px; color: #64748b; font-weight: 600; margin-right: 4px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #94a3b8; }
+  .legend-dot {
+    width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0;
+  }
+  .legend-dot.blue { background: #3b82f6; }
+  .legend-dot.orange { background: #f97316; }
+  .legend-dot.red { background: #ef4444; }
+  .legend-dot.yellow { background: #eab308; }
+  .legend-dot.critical {
+    background: #1e2435;
+    border: 2px solid #ef4444;
+  }
+  .legend-diamond { font-size: 14px; line-height: 1; }
+
+  /* ── GANTT WRAPPER ───────────────────────────────── */
+  .gantt-section {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .gantt-section-header {
+    padding: 14px 20px;
+    background: #161b2e;
+    border-bottom: 1px solid #2d3748;
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .gantt-scroll-wrapper {
+    overflow-x: auto;
+    overflow-y: visible;
+    padding-bottom: 8px;
+  }
+  .gantt-scroll-wrapper::-webkit-scrollbar { height: 6px; }
+  .gantt-scroll-wrapper::-webkit-scrollbar-track { background: #0f1117; }
+  .gantt-scroll-wrapper::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 3px; }
+
+  .gantt-inner {
+    min-width: 1400px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── AXIS ────────────────────────────────────────── */
+  .gantt-axis-row {
+    display: flex;
+    border-bottom: 1px solid #2d3748;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #161b2e;
+  }
+  .task-label-col {
+    width: 260px;
+    min-width: 260px;
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-right: 1px solid #2d3748;
+  }
+  .axis-track {
+    flex: 1;
+    position: relative;
+    height: 36px;
+  }
+  .axis-tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .axis-tick .tick-line {
+    width: 1px;
+    height: 8px;
+    background: #374151;
+  }
+  .axis-tick .tick-label {
+    font-size: 10px;
+    color: #4b5563;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+
+  /* ── PHASE HEADER ROWS ───────────────────────────── */
+  .phase-header-row {
+    display: flex;
+    border-bottom: 1px solid #2d3748;
+    background: #12172a;
+  }
+  .phase-label {
+    width: 260px;
+    min-width: 260px;
+    flex-shrink: 0;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    border-right: 1px solid #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .phase-label .phase-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .phase-track {
+    flex: 1;
+    position: relative;
+    height: 30px;
+  }
+  .phase-bg-bar {
+    position: absolute;
+    top: 6px;
+    height: 18px;
+    border-radius: 4px;
+    opacity: 0.12;
+  }
+
+  /* ── TASK ROWS ───────────────────────────────────── */
+  .task-row {
+    display: flex;
+    border-bottom: 1px solid #1e2435;
+    min-height: 44px;
+    align-items: center;
+  }
+  .task-row:hover { background: #1e2435; }
+  .task-name {
+    width: 260px;
+    min-width: 260px;
+    flex-shrink: 0;
+    padding: 6px 16px 6px 20px;
+    font-size: 12px;
+    color: #cbd5e1;
+    border-right: 1px solid #2d3748;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .critical-tag {
+    font-size: 9px;
+    background: #ef444422;
+    color: #ef4444;
+    border: 1px solid #ef444444;
+    border-radius: 3px;
+    padding: 1px 4px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .task-track {
+    flex: 1;
+    position: relative;
+    height: 44px;
+  }
+  .gantt-bar {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 22px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+    transition: opacity 0.15s;
+  }
+  .gantt-bar:hover { opacity: 0.85; filter: brightness(1.1); }
+  .gantt-bar.blue { background: #3b82f6; }
+  .gantt-bar.orange { background: #f97316; }
+  .gantt-bar.yellow { background: #ca8a04; border: 1px solid #eab308; }
+  .gantt-bar.critical {
+    background: #3b82f6;
+    border: 2px solid #ef4444;
+    box-shadow: 0 0 6px #ef444455;
+  }
+  .gantt-bar.critical-red {
+    background: #ef4444;
+    box-shadow: 0 0 6px #ef444455;
+  }
+  .gantt-bar.critical-orange {
+    background: #f97316;
+    border: 2px solid #ef4444;
+    box-shadow: 0 0 6px #ef444455;
+  }
+  .gantt-bar.critical-yellow {
+    background: #ca8a04;
+    border: 2px solid #ef4444;
+    box-shadow: 0 0 6px #ef444455;
+  }
+
+  /* ── MILESTONE MARKERS ───────────────────────────── */
+  .milestone-row {
+    display: flex;
+    border-bottom: 1px solid #2d3748;
+    background: #12172a;
+    min-height: 36px;
+    align-items: center;
+  }
+  .milestone-label {
+    width: 260px;
+    min-width: 260px;
+    flex-shrink: 0;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fbbf24;
+    border-right: 1px solid #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .milestone-track {
+    flex: 1;
+    position: relative;
+    height: 36px;
+  }
+  .milestone-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    line-height: 1;
+    cursor: default;
+    filter: drop-shadow(0 0 6px #fbbf2488);
+  }
+  .milestone-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: #fbbf2433;
+    transform: translateX(-50%);
+  }
+  .milestone-amount {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: #fbbf24;
+    white-space: nowrap;
+    margin-left: 6px;
+  }
+
+  /* ── GRID LINES ──────────────────────────────────── */
+  .grid-vline {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: #1e2435;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── CRITICAL PATH PANEL ─────────────────────────── */
+  .warnings-panel {
+    background: #1a1520;
+    border: 1px solid #ef444433;
+    border-left: 4px solid #ef4444;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .warnings-panel h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ef4444;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .warning-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .warning-item {
+    background: #0f1117;
+    border: 1px solid #ef444422;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+  .warning-item strong { color: #fca5a5; }
+
+  /* ── RED TAPE GUIDE ──────────────────────────────── */
+  .redtape-section {
+    background: #1e1a10;
+    border: 1px solid #f9731633;
+    border-left: 4px solid #f97316;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .redtape-section h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f97316;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .redtape-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .rt-card {
+    background: #0f1117;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .rt-card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f97316;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #2d3748;
+  }
+  .rt-card ul { list-style: none; padding: 0; }
+  .rt-card ul li {
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 4px 0;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .rt-card ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: #f9731666;
+  }
+  .rt-card .signers {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #2d3748;
+    font-size: 11px;
+    color: #64748b;
+  }
+  .rt-card .signers strong { color: #94a3b8; }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #374151;
+    padding-top: 8px;
+  }
+
+  /* ── TOOLTIP ─────────────────────────────────────── */
+  .tooltip {
+    position: fixed;
+    background: #1e2435;
+    border: 1px solid #3b82f6;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #e2e8f0;
+    pointer-events: none;
+    z-index: 1000;
+    max-width: 280px;
+    line-height: 1.6;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    display: none;
+  }
+  .tooltip .tt-title { font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  .tooltip .tt-days { color: #64748b; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1><span>TUCBS</span> — Thammasat University Credit Bank System</h1>
+    <p>Master Project Schedule · Gantt Chart · Thai Government IT Procurement</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat-card">
+      <div class="label">Total Budget</div>
+      <div class="value blue">฿7,605,000</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Duration</div>
+      <div class="value">240 Days</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Milestones</div>
+      <div class="value">4 Gates</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Status</div>
+      <div class="value green">Planning</div>
+    </div>
+  </div>
+</div>
+
+<!-- MILESTONE STRIP -->
+<div class="milestone-strip">
+  <div class="ms-card m1">
+    <div class="ms-tag">Milestone M1</div>
+    <div class="ms-day">📅 Day 84</div>
+    <div class="ms-amount">฿1,521,000</div>
+    <div class="ms-pct">20% of total budget</div>
+    <div class="ms-accept">Acceptance: FSD + Architecture + DB Schema + Wireframes — all signed by committee</div>
+  </div>
+  <div class="ms-card m2">
+    <div class="ms-tag">Milestone M2</div>
+    <div class="ms-day">📅 Day 168</div>
+    <div class="ms-amount">฿2,281,500</div>
+    <div class="ms-pct">30% of total budget</div>
+    <div class="ms-accept">Acceptance: All modules complete in DEV/SIT environment, SIT report signed</div>
+  </div>
+  <div class="ms-card m3">
+    <div class="ms-tag">Milestone M3</div>
+    <div class="ms-day">📅 Day 210</div>
+    <div class="ms-amount">฿2,281,500</div>
+    <div class="ms-pct">30% of total budget</div>
+    <div class="ms-accept">Acceptance: UAT passed — ZERO Critical bugs, ZERO Major bugs confirmed</div>
+  </div>
+  <div class="ms-card m4">
+    <div class="ms-tag">Milestone M4</div>
+    <div class="ms-day">📅 Day 240</div>
+    <div class="ms-amount">฿1,521,000</div>
+    <div class="ms-pct">20% of total budget</div>
+    <div class="ms-accept">Acceptance: Production stable 7 days, all docs delivered, training complete</div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="legend-title">Legend:</span>
+  <div class="legend-item"><div class="legend-dot blue"></div>Normal Work Task</div>
+  <div class="legend-item"><div class="legend-dot orange"></div>Bureaucratic Buffer</div>
+  <div class="legend-item"><div class="legend-dot yellow"></div>Integration Dependency</div>
+  <div class="legend-item"><div class="legend-dot critical"></div>Critical Path Task</div>
+  <div class="legend-item"><div class="legend-dot red"></div>Critical Path (Red)</div>
+  <div class="legend-item"><span class="legend-diamond">💠</span>Payment Milestone</div>
+</div>
+
+<!-- GANTT CHART -->
+<div class="gantt-section">
+  <div class="gantt-section-header">📊 Gantt Chart — Day 1 to Day 240</div>
+  <div class="gantt-scroll-wrapper">
+    <div class="gantt-inner" id="gantt-inner">
+      <!-- Built by JS below -->
+    </div>
+  </div>
+</div>
+
+<!-- CRITICAL PATH WARNINGS -->
+<div class="warnings-panel">
+  <h3>⚠️ Critical Path Risk Register</h3>
+  <div class="warning-grid">
+    <div class="warning-item">
+      <strong>⚠️ API Integration Risk (Day 85–100)</strong><br>
+      Registrar, TUXSA, and TU-NEXT APIs must be formally secured before Day 100. If API access is not granted, a formal extension request is required with written evidence from the relevant TU department heads.
+    </div>
+    <div class="warning-item">
+      <strong>⚠️ UAT Zero-Bug Gate (M3 Blocker)</strong><br>
+      M3 payment is strictly BLOCKED until a zero Critical and zero Major bug count is formally confirmed in writing. All defects must be resolved and regression-tested before committee sign-off.
+    </div>
+    <div class="warning-item">
+      <strong>⚠️ Document Language Requirement</strong><br>
+      All deliverables (FSD, architecture docs, test reports, user manuals, training materials) must be produced in Thai language. Budget adequate translation and copywriting effort into each phase.
+    </div>
+    <div class="warning-item">
+      <strong>⚠️ Physical Delivery at M4</strong><br>
+      Final acceptance requires physical delivery of: (1) USB Thumb Drive ≥ 8GB containing all source code and documentation, and (2) one printed hard copy of the full technical documentation set.
+    </div>
+  </div>
+</div>
+
+<!-- BUREAUCRATIC RED TAPE GUIDE -->
+<div class="redtape-section">
+  <h3>🏛️ Bureaucratic Red Tape Guide — What Happens in Each Buffer Period</h3>
+  <div class="redtape-grid">
+
+    <div class="rt-card">
+      <h4>Buffer 1: Day 71–84 — Phase 1 Committee Review (14 days)</h4>
+      <ul>
+        <li>Submit FSD, Architecture, DB Schema, and Wireframe documents to procurement officer</li>
+        <li>Documents routed to Department Head for initial review (3–5 days)</li>
+        <li>Formal committee meeting scheduled and held (requires quorum of committee members)</li>
+        <li>Minutes written, reviewed, and circulated for approval</li>
+        <li>Each document stamped with committee seal and signed by designated approver</li>
+        <li>Signed documents returned to vendor for record keeping</li>
+      </ul>
+      <div class="signers"><strong>Who signs:</strong> Project Owner, IT Department Head, Committee Chair, Procurement Officer</div>
+    </div>
+
+    <div class="rt-card">
+      <h4>Buffer 2: Day 162–168 — SIT Report Review (7 days)</h4>
+      <ul>
+        <li>Submit complete SIT (System Integration Test) report to project supervisor</li>
+        <li>Committee assigned to verify SIT results and module completeness</li>
+        <li>Technical review of test evidence (screenshots, logs, pass/fail records)</li>
+        <li>Formal verification meeting held — committee confirms all modules present in DEV/SIT</li>
+        <li>SIT acceptance letter drafted and signed</li>
+      </ul>
+      <div class="signers"><strong>Who signs:</strong> Technical Committee Lead, Project Manager (TU side), IT Acceptance Officer</div>
+    </div>
+
+    <div class="rt-card">
+      <h4>Buffer 3: Day 204–210 — UAT Sign-off + Zero-Bug Verification (7 days)</h4>
+      <ul>
+        <li>Submit final UAT report including all 3 UAT rounds with TU users</li>
+        <li>Bug tracking report reviewed — must show zero Critical and zero Major open bugs</li>
+        <li>User representatives formally confirm system meets requirements</li>
+        <li>UAT acceptance form signed by end-user representatives</li>
+        <li>Committee formally endorses zero-bug status in writing</li>
+        <li>M3 payment request form submitted with all supporting documents</li>
+      </ul>
+      <div class="signers"><strong>Who signs:</strong> UAT Lead Users (min. 3), Department Representative, Project Director, Finance Officer</div>
+    </div>
+
+    <div class="rt-card">
+      <h4>Buffer 4: Day 234–240 — Final Acceptance + Physical Handover (7 days)</h4>
+      <ul>
+        <li>Submit final project completion report to TU</li>
+        <li>7-day production stability evidence reviewed (monitoring logs, uptime records)</li>
+        <li>All user training records and sign-off sheets submitted</li>
+        <li>Physical handover: Thumb drive ≥8GB + printed hard copy documentation set</li>
+        <li>Full committee acceptance meeting held</li>
+        <li>Final acceptance certificate issued by TU</li>
+        <li>M4 payment request formally submitted</li>
+      </ul>
+      <div class="signers"><strong>Who signs:</strong> University Registrar (or delegate), IT Director, Procurement Director, Project Owner, Finance Officer</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">TUCBS Master Schedule · Generated for internal planning use · ฿7,605,000 / 240 Days / 4 Milestones</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip">
+  <div class="tt-title" id="tt-title"></div>
+  <div id="tt-body"></div>
+  <div class="tt-days" id="tt-days"></div>
+</div>
+
+<script>
+const TOTAL_DAYS = 240;
+
+// Phases and tasks
+const phases = [
+  {
+    name: 'PHASE 1 — Analysis & Design',
+    badge: 'P1',
+    color: '#3b82f6',
+    start: 1, end: 84,
+    tasks: [
+      { name: 'Project Kickoff & Team Onboarding', start: 1,  end: 7,   type: 'blue',            desc: 'Internal team setup, environment prep, contract review.' },
+      { name: 'Formal Kickoff + Access Credentials', start: 8,  end: 14,  type: 'orange',          desc: 'Bureaucratic: committee kickoff meeting, credential requests, access forms routing.' },
+      { name: 'Requirements Gathering & Workshops', start: 15, end: 42,  type: 'blue',            desc: '28 days of stakeholder interviews and requirements workshops across all TU departments.' },
+      { name: 'FSD + Architecture + DB + Wireframes', start: 43, end: 63,  type: 'critical',       desc: 'CRITICAL PATH — M1 sign-off blocker. All design documents must be completed here.', critical: true },
+      { name: 'Internal Review & Revision',          start: 64, end: 70,  type: 'blue',            desc: 'Vendor internal QA review and revision of all design documents.' },
+      { name: 'BUFFER: Committee Review + Sign-off', start: 71, end: 84,  type: 'orange',          desc: 'Government buffer: document routing, committee meeting, quorum, signing ceremony.' },
+    ],
+    milestone: { day: 84, label: '💠 M1', amount: '฿1,521,000 (20%)', desc: 'FSD + Architecture + DB Schema + Wireframes — all SIGNED' }
+  },
+  {
+    name: 'PHASE 2 — Development',
+    badge: 'P2',
+    color: '#8b5cf6',
+    start: 85, end: 168,
+    tasks: [
+      { name: 'Dev Setup + API Negotiation with TU', start: 85,  end: 91,  type: 'critical-yellow', desc: 'CRITICAL PATH — API Integration Risk. TU Registrar, TUXSA, TU-NEXT APIs must be secured.', critical: true },
+      { name: 'Module Batch 1: Credit Bank, Profile, MDM', start: 92,  end: 119, type: 'blue',  desc: 'Development of Credit Bank module, Learner Profile, Identity & MDM systems.' },
+      { name: 'Module Batch 2: Course, Transfer, Co-op', start: 120, end: 140, type: 'blue',    desc: 'Development of Course Management, Credit Transfer, Co-op/MOU modules.' },
+      { name: 'Module Batch 3: Integration, Governance, AI', start: 141, end: 154, type: 'blue', desc: 'Integration layer, Data Governance, Reporting dashboards, AI-Ready Architecture.' },
+      { name: 'SIT Execution',                       start: 155, end: 161, type: 'critical',    desc: 'CRITICAL PATH — System Integration Test execution across all modules.', critical: true },
+      { name: 'BUFFER: SIT Report Review + Verification', start: 162, end: 168, type: 'orange', desc: 'Government buffer: SIT report review by committee, technical verification meeting.' },
+    ],
+    milestone: { day: 168, label: '💠 M2', amount: '฿2,281,500 (30%)', desc: 'All modules in DEV/SIT, SIT report signed' }
+  },
+  {
+    name: 'PHASE 3 — UAT',
+    badge: 'P3',
+    color: '#f97316',
+    start: 169, end: 210,
+    tasks: [
+      { name: 'UAT Environment Setup + UAT Plan',    start: 169, end: 175, type: 'blue',            desc: 'Set up UAT environment, prepare UAT test scripts and plan with TU user reps.' },
+      { name: 'UAT Execution — 3 Rounds with TU',   start: 176, end: 196, type: 'blue',            desc: '3 rounds of UAT with actual TU users. Issues logged, tracked, assigned.' },
+      { name: 'Bug Fixing & Regression Testing',    start: 197, end: 203, type: 'critical-red',    desc: 'CRITICAL PATH — M3 payment blocker. All Critical/Major bugs must reach zero.', critical: true },
+      { name: 'BUFFER: UAT Sign-off + Zero-Bug Gate', start: 204, end: 210, type: 'critical-orange', desc: 'CRITICAL PATH — Government buffer: UAT acceptance form, zero-bug verification by committee.', critical: true },
+    ],
+    milestone: { day: 210, label: '💠 M3', amount: '฿2,281,500 (30%)', desc: 'UAT passed — ZERO Critical + ZERO Major bugs confirmed' }
+  },
+  {
+    name: 'PHASE 4 — Go-Live',
+    badge: 'P4',
+    color: '#22c55e',
+    start: 211, end: 240,
+    tasks: [
+      { name: 'Production Deployment',              start: 211, end: 214, type: 'critical',         desc: 'CRITICAL PATH — Production environment deployment and smoke testing.', critical: true },
+      { name: 'Production Stability Monitoring (7 Business Days)', start: 215, end: 224, type: 'critical-red', desc: 'CRITICAL PATH — M4 payment blocker. 7 consecutive business days of stable production operation.', critical: true },
+      { name: 'Final Documentation + User Training', start: 225, end: 229, type: 'blue',            desc: 'Complete all Thai-language documentation, deliver user training sessions.' },
+      { name: 'Training Completion + User Sign-off', start: 230, end: 233, type: 'blue',            desc: 'Collect training attendance records and user satisfaction sign-off forms.' },
+      { name: 'BUFFER: Final Committee Acceptance',  start: 234, end: 240, type: 'orange',          desc: 'Government buffer: Final acceptance committee meeting, physical thumb drive + hard copy handover.' },
+    ],
+    milestone: { day: 240, label: '💠 M4', amount: '฿1,521,000 (20%)', desc: 'Production stable 7 days, all docs delivered, training done' }
+  }
+];
+
+// Calculate track width (pixels per day)
+const LABEL_WIDTH = 260; // px
+const CHART_WIDTH = 1400 - LABEL_WIDTH; // available chart area
+const pxPerDay = CHART_WIDTH / TOTAL_DAYS;
+
+function dayToPx(day) {
+  return (day - 1) * pxPerDay;
+}
+function spanToPx(start, end) {
+  return (end - start + 1) * pxPerDay;
+}
+
+const ganttInner = document.getElementById('gantt-inner');
+const tooltip = document.getElementById('tooltip');
+
+// ── AXIS ROW ────────────────────────────────────────────────
+const axisRow = document.createElement('div');
+axisRow.className = 'gantt-axis-row';
+const axisLabel = document.createElement('div');
+axisLabel.className = 'task-label-col';
+axisLabel.textContent = 'Task / Activity';
+axisRow.appendChild(axisLabel);
+
+const axisTrack = document.createElement('div');
+axisTrack.className = 'axis-track';
+
+// Add tick marks every 14 days
+for (let d = 1; d <= TOTAL_DAYS; d += 14) {
+  const tick = document.createElement('div');
+  tick.className = 'axis-tick';
+  tick.style.left = dayToPx(d) + 'px';
+  tick.innerHTML = `<div class="tick-line"></div><div class="tick-label">D${d}</div>`;
+  axisTrack.appendChild(tick);
+}
+// Always show D240
+const lastTick = document.createElement('div');
+lastTick.className = 'axis-tick';
+lastTick.style.left = dayToPx(240) + 'px';
+lastTick.innerHTML = `<div class="tick-line"></div><div class="tick-label">D240</div>`;
+axisTrack.appendChild(lastTick);
+
+axisRow.appendChild(axisTrack);
+ganttInner.appendChild(axisRow);
+
+// ── HELPER: create grid vlines ───────────────────────────────
+function addGridLines(track) {
+  for (let d = 1; d <= TOTAL_DAYS; d += 14) {
+    const line = document.createElement('div');
+    line.className = 'grid-vline';
+    line.style.left = dayToPx(d) + 'px';
+    track.appendChild(line);
+  }
+}
+
+// ── BUILD PHASES ─────────────────────────────────────────────
+phases.forEach(phase => {
+
+  // Phase header row
+  const phRow = document.createElement('div');
+  phRow.className = 'phase-header-row';
+
+  const phLabel = document.createElement('div');
+  phLabel.className = 'phase-label';
+  phLabel.innerHTML = `<span class="phase-badge" style="background:${phase.color}22;color:${phase.color};border:1px solid ${phase.color}44">${phase.badge}</span> ${phase.name}`;
+  phRow.appendChild(phLabel);
+
+  const phTrack = document.createElement('div');
+  phTrack.className = 'phase-track';
+  addGridLines(phTrack);
+
+  const phaseBg = document.createElement('div');
+  phaseBg.className = 'phase-bg-bar';
+  phaseBg.style.left = dayToPx(phase.start) + 'px';
+  phaseBg.style.width = spanToPx(phase.start, phase.end) + 'px';
+  phaseBg.style.background = phase.color;
+  phTrack.appendChild(phaseBg);
+  phRow.appendChild(phTrack);
+  ganttInner.appendChild(phRow);
+
+  // Task rows
+  phase.tasks.forEach(task => {
+    const row = document.createElement('div');
+    row.className = 'task-row';
+
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'task-name';
+    let nameHtml = task.name;
+    if (task.critical) nameHtml += ' <span class="critical-tag">CRITICAL</span>';
+    nameDiv.innerHTML = nameHtml;
+    row.appendChild(nameDiv);
+
+    const track = document.createElement('div');
+    track.className = 'task-track';
+    addGridLines(track);
+
+    const bar = document.createElement('div');
+    bar.className = `gantt-bar ${task.type}`;
+    bar.style.left = dayToPx(task.start) + 'px';
+    bar.style.width = spanToPx(task.start, task.end) + 'px';
+
+    const daySpan = task.end - task.start + 1;
+    if (daySpan >= 6) bar.textContent = `D${task.start}–D${task.end}`;
+
+    // Tooltip events
+    bar.addEventListener('mouseenter', (e) => {
+      document.getElementById('tt-title').textContent = task.name;
+      document.getElementById('tt-body').textContent = task.desc;
+      document.getElementById('tt-days').textContent = `Day ${task.start} → Day ${task.end} (${daySpan} days)`;
+      tooltip.style.display = 'block';
+    });
+    bar.addEventListener('mousemove', (e) => {
+      let x = e.clientX + 14;
+      let y = e.clientY + 14;
+      if (x + 290 > window.innerWidth) x = e.clientX - 300;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    });
+    bar.addEventListener('mouseleave', () => {
+      tooltip.style.display = 'none';
+    });
+
+    track.appendChild(bar);
+    row.appendChild(track);
+    ganttInner.appendChild(row);
+  });
+
+  // Milestone row
+  const ms = phase.milestone;
+  const msRow = document.createElement('div');
+  msRow.className = 'milestone-row';
+
+  const msLabel = document.createElement('div');
+  msLabel.className = 'milestone-label';
+  msLabel.innerHTML = `${ms.label} — ${ms.amount}`;
+  msRow.appendChild(msLabel);
+
+  const msTrack = document.createElement('div');
+  msTrack.className = 'milestone-track';
+  addGridLines(msTrack);
+
+  // Vertical line
+  const msLine = document.createElement('div');
+  msLine.className = 'milestone-line';
+  msLine.style.left = dayToPx(ms.day) + 'px';
+  msTrack.appendChild(msLine);
+
+  // Diamond marker
+  const marker = document.createElement('div');
+  marker.className = 'milestone-marker';
+  marker.style.left = dayToPx(ms.day) + 'px';
+  marker.textContent = '💠';
+  msTrack.appendChild(marker);
+
+  // Amount label
+  const amtLabel = document.createElement('div');
+  amtLabel.className = 'milestone-amount';
+  amtLabel.style.left = (dayToPx(ms.day) + 14) + 'px';
+  amtLabel.textContent = ms.desc;
+  msTrack.appendChild(amtLabel);
+
+  msRow.appendChild(msTrack);
+  ganttInner.appendChild(msRow);
+});
+
+// ── SET DYNAMIC WIDTH ─────────────────────────────────────────
+ganttInner.style.minWidth = (LABEL_WIDTH + CHART_WIDTH) + 'px';
+// Make all tracks consistently sized
+document.querySelectorAll('.axis-track, .phase-track, .task-track, .milestone-track').forEach(el => {
+  el.style.width = CHART_WIDTH + 'px';
+});
+</script>
+</body>
+</html>

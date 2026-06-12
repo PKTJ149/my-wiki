@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUCBS — Project Risk Register</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0f1117;
+    color: #e8eaf0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ─── HEADER ─────────────────────────────────────────────── */
+  .page-header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+    border-bottom: 2px solid #2a3550;
+    padding: 28px 32px 20px;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .header-title h1 { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+  .header-title p  { font-size: 12px; color: #8899bb; margin-top: 3px; }
+  .header-meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  .meta-chip {
+    background: #1d2540;
+    border: 1px solid #2a3550;
+    border-radius: 6px;
+    padding: 8px 14px;
+    text-align: center;
+  }
+  .meta-chip .label { font-size: 10px; color: #6677aa; text-transform: uppercase; letter-spacing: 0.8px; }
+  .meta-chip .value { font-size: 14px; font-weight: 600; color: #c8d8ff; margin-top: 2px; }
+
+  .header-stats {
+    display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: #1d2540; border: 1px solid #2a3550; border-radius: 20px;
+    padding: 5px 14px; font-size: 11px; color: #8899bb;
+  }
+  .stat-pill span { font-weight: 600; }
+  .stat-pill.red span   { color: #ff6b6b; }
+  .stat-pill.orange span { color: #ffa94d; }
+  .stat-pill.green span  { color: #69db7c; }
+  .stat-pill.blue span   { color: #74c0fc; }
+
+  /* ─── FILTERS ─────────────────────────────────────────────── */
+  .filters-bar {
+    background: #13161f;
+    border-bottom: 1px solid #1e2535;
+    padding: 14px 32px;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .filters-label { font-size: 11px; color: #6677aa; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 4px; }
+  .filter-btn {
+    background: #1d2540; border: 1px solid #2a3550; border-radius: 6px;
+    color: #a0b0cc; font-size: 11px; padding: 5px 12px; cursor: pointer;
+    transition: all 0.15s; font-weight: 500;
+  }
+  .filter-btn:hover  { background: #253060; border-color: #4466bb; color: #c8d8ff; }
+  .filter-btn.active { background: #2a4490; border-color: #5577dd; color: #fff; }
+  .filter-separator { width: 1px; height: 20px; background: #2a3550; margin: 0 4px; }
+
+  /* ─── MAIN TABLE ──────────────────────────────────────────── */
+  .table-wrap {
+    padding: 20px 32px 32px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1200px;
+  }
+
+  thead th {
+    background: #141826;
+    color: #6677aa;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 2px solid #1e2535;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #1a1f2e;
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: #141826; }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 10px 12px;
+    vertical-align: top;
+    font-size: 12px;
+    color: #c8d0e0;
+  }
+
+  .risk-id {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #74c0fc;
+    white-space: nowrap;
+  }
+
+  /* ─── CATEGORY BADGES ─────────────────────────────────────── */
+  .cat {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .cat-technical     { background: #1a3a5c; color: #74c0fc; border: 1px solid #2a5080; }
+  .cat-organizational{ background: #2d1a4a; color: #cc99ff; border: 1px solid #4a2a70; }
+  .cat-legal         { background: #4a1a2a; color: #ff9999; border: 1px solid #701a2a; }
+  .cat-financial     { background: #3a2a0a; color: #ffd666; border: 1px solid #664a0a; }
+  .cat-external      { background: #1a3a2a; color: #66dd99; border: 1px solid #2a5a3a; }
+
+  /* ─── PROBABILITY & IMPACT ────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .prob-high, .impact-critical { background: #4a1010; color: #ff6b6b; border: 1px solid #661515; }
+  .prob-medium, .impact-high   { background: #3d2800; color: #ffa94d; border: 1px solid #5c3a00; }
+  .prob-low, .impact-medium    { background: #1d3a00; color: #a9e34b; border: 1px solid #2a5200; }
+  .impact-low                  { background: #003a3a; color: #63e6be; border: 1px solid #005252; }
+
+  /* ─── RISK SCORE ──────────────────────────────────────────── */
+  .score-cell { white-space: nowrap; }
+  .score-num {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .score-bar-wrap {
+    display: inline-block;
+    width: 60px; height: 6px;
+    background: #1e2535;
+    border-radius: 3px;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .score-bar { height: 100%; border-radius: 3px; }
+
+  .score-critical .score-num { background: #4a1010; color: #ff6b6b; }
+  .score-critical .score-bar { background: #ff6b6b; }
+  .score-high .score-num     { background: #3d2800; color: #ffa94d; }
+  .score-high .score-bar     { background: #ffa94d; }
+  .score-medium .score-num   { background: #2a3500; color: #e9f542; }
+  .score-medium .score-bar   { background: #e9f542; }
+  .score-low .score-num      { background: #003a3a; color: #63e6be; }
+  .score-low .score-bar      { background: #63e6be; }
+
+  /* ─── STATUS ─────────────────────────────────────────────── */
+  .status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .status-open      { background: #3d1000; color: #ff9966; border: 1px solid #661a00; }
+  .status-mitigated { background: #002a40; color: #74c0fc; border: 1px solid #003d5c; }
+  .status-closed    { background: #0a1f0a; color: #69db7c; border: 1px solid #153315; }
+
+  /* ─── DESCRIPTION / MITIGATION ───────────────────────────── */
+  .desc    { color: #c8d0e0; max-width: 220px; }
+  .mitig   { color: #a0b0cc; max-width: 260px; font-size: 11.5px; }
+  .warning { color: #ffa94d; font-size: 11px; max-width: 160px; }
+
+  /* ─── RISK MATRIX ─────────────────────────────────────────── */
+  .matrix-section {
+    padding: 0 32px 40px;
+  }
+  .matrix-section h2 {
+    font-size: 15px; font-weight: 600; color: #c8d8ff;
+    margin-bottom: 4px;
+  }
+  .matrix-section p.sub {
+    font-size: 11px; color: #6677aa; margin-bottom: 20px;
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 60px repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr) 40px;
+    gap: 3px;
+    max-width: 620px;
+  }
+
+  .matrix-cell {
+    background: #1a1f2e;
+    border-radius: 4px;
+    padding: 8px 6px;
+    min-height: 56px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-content: center;
+    justify-content: center;
+  }
+
+  /* Heat colors */
+  .heat-1 { background: #0d2a0d; }   /* very low */
+  .heat-2 { background: #1a3a00; }   /* low */
+  .heat-3 { background: #3d3000; }   /* medium */
+  .heat-4 { background: #4a2500; }   /* high */
+  .heat-5 { background: #4a0a0a; }   /* critical */
+
+  .matrix-label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-size: 10px;
+    color: #6677aa;
+    font-weight: 600;
+    text-align: right;
+  }
+  .matrix-col-label {
+    text-align: center;
+    font-size: 10px;
+    color: #6677aa;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+  .matrix-corner { background: transparent; }
+
+  .risk-dot {
+    background: #253060;
+    border: 1px solid #4466bb;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #9ab4ff;
+    white-space: nowrap;
+    cursor: default;
+  }
+  .risk-dot:hover { background: #3344aa; color: #fff; }
+
+  /* axis labels */
+  .matrix-wrap {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .y-axis-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 11px;
+    color: #6677aa;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 8px 0;
+    min-width: 20px;
+  }
+  .x-axis-label {
+    font-size: 11px;
+    color: #6677aa;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-top: 6px;
+    max-width: 620px;
+    margin-left: 60px;
+  }
+  .matrix-container { flex: 1; }
+
+  /* ─── SECTION HEADING ─────────────────────────────────────── */
+  .section-heading {
+    font-size: 15px; font-weight: 600; color: #c8d8ff;
+    padding: 0 32px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e2535;
+  }
+
+  /* ─── TOOLTIP ─────────────────────────────────────────────── */
+  [title] { cursor: help; }
+
+  /* ─── SCROLL HINT ─────────────────────────────────────────── */
+  .scroll-hint {
+    font-size: 10px; color: #6677aa;
+    padding: 0 32px 8px;
+    display: none;
+  }
+  @media (max-width: 1300px) { .scroll-hint { display: block; } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ HEADER -->
+<div class="page-header">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>TUCBS — Project Risk Register</h1>
+      <p>Thammasat University Credit Bank System &nbsp;|&nbsp; Document Version 1.0 &nbsp;|&nbsp; Last Updated: 12 June 2026</p>
+    </div>
+    <div class="header-meta">
+      <div class="meta-chip">
+        <div class="label">Total Budget</div>
+        <div class="value">฿7,605,000</div>
+      </div>
+      <div class="meta-chip">
+        <div class="label">Duration</div>
+        <div class="value">240 Days</div>
+      </div>
+      <div class="meta-chip">
+        <div class="label">Total Risks</div>
+        <div class="value" id="totalCount">15</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill red">Critical Score: <span id="critCount">—</span></div>
+    <div class="stat-pill orange">High Score: <span id="highCount">—</span></div>
+    <div class="stat-pill green">Medium Score: <span id="medCount">—</span></div>
+    <div class="stat-pill blue">Open Risks: <span id="openCount">—</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ FILTERS -->
+<div class="filters-bar">
+  <span class="filters-label">Category</span>
+  <button class="filter-btn active" onclick="filterTable('cat','all',this)">All</button>
+  <button class="filter-btn" onclick="filterTable('cat','Technical',this)">Technical</button>
+  <button class="filter-btn" onclick="filterTable('cat','Organizational',this)">Organizational</button>
+  <button class="filter-btn" onclick="filterTable('cat','Legal',this)">Legal</button>
+  <button class="filter-btn" onclick="filterTable('cat','Financial',this)">Financial</button>
+  <button class="filter-btn" onclick="filterTable('cat','External',this)">External</button>
+
+  <div class="filter-separator"></div>
+
+  <span class="filters-label">Status</span>
+  <button class="filter-btn active" onclick="filterTable('status','all',this)" data-group="status">All</button>
+  <button class="filter-btn" onclick="filterTable('status','Open',this)" data-group="status">Open</button>
+  <button class="filter-btn" onclick="filterTable('status','Mitigated',this)" data-group="status">Mitigated</button>
+  <button class="filter-btn" onclick="filterTable('status','Closed',this)" data-group="status">Closed</button>
+
+  <div class="filter-separator"></div>
+
+  <span class="filters-label">Score</span>
+  <button class="filter-btn" onclick="filterTable('score-level','critical',this)" data-group="score">Critical</button>
+  <button class="filter-btn" onclick="filterTable('score-level','high',this)" data-group="score">High</button>
+  <button class="filter-btn" onclick="filterTable('score-level','medium',this)" data-group="score">Medium</button>
+  <button class="filter-btn" onclick="filterTable('score-level','low',this)" data-group="score">Low</button>
+  <button class="filter-btn active" onclick="filterTable('score-level','all',this)" data-group="score">All</button>
+</div>
+
+<!-- ═══════════════════════════════════════════ TABLE -->
+<div class="section-heading" style="padding-top:24px;">Risk Register</div>
+<div class="scroll-hint">← Scroll horizontally to see all columns →</div>
+<div class="table-wrap">
+<table id="riskTable">
+<thead>
+  <tr>
+    <th>Risk ID</th>
+    <th>Category</th>
+    <th>Risk Description</th>
+    <th>Probability</th>
+    <th>Impact</th>
+    <th>Score</th>
+    <th>Mitigation Strategy</th>
+    <th>Owner</th>
+    <th>Status</th>
+    <th>Early Warning Sign</th>
+  </tr>
+</thead>
+<tbody>
+
+<!-- RISK-001 -->
+<tr data-cat="External" data-status="Open" data-score="15" data-score-level="critical">
+  <td class="risk-id">RISK-001</td>
+  <td><span class="cat cat-external">External</span></td>
+  <td class="desc">TU Registrar API not available on time — system integration blocked at development phase</td>
+  <td><span class="badge prob-high">High</span></td>
+  <td><span class="badge impact-critical">Critical</span></td>
+  <td class="score-cell">
+    <div class="score-critical">
+      <span class="score-num">15</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:100%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Send formal written API request letter Day 1. Follow up every 7 days. If not received by Day 100, formally activate TOR Section 7 extension clause with documentary evidence of all prior attempts.</td>
+  <td>Contractor PM</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">No API documentation received by Day 21</td>
+</tr>
+
+<!-- RISK-002 -->
+<tr data-cat="External" data-status="Open" data-score="12" data-score-level="critical">
+  <td class="risk-id">RISK-002</td>
+  <td><span class="cat cat-external">External</span></td>
+  <td class="desc">TUXSA API not available on time — student data feed integration blocked</td>
+  <td><span class="badge prob-high">High</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-critical">
+      <span class="score-num">12</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:80%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Formal written request on Day 1 (same as RISK-001 process). Request sandbox environment separately from production credentials. Escalate to TU project sponsor if no response within 14 days.</td>
+  <td>Contractor PM</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">No response within 14 days of formal request</td>
+</tr>
+
+<!-- RISK-003 -->
+<tr data-cat="External" data-status="Open" data-score="6" data-score-level="high">
+  <td class="risk-id">RISK-003</td>
+  <td><span class="cat cat-external">External</span></td>
+  <td class="desc">TU-NEXT integration format unknown — cannot design data exchange layer until format confirmed</td>
+  <td><span class="badge prob-medium">Medium</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">6</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:40%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Request format specification (API or file-based) at kickoff meeting Day 1. If file-based selected, request sample files and schema by Day 21. Do not proceed with integration design until format is confirmed in writing.</td>
+  <td>Integration Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">No integration format decision confirmed by Day 30</td>
+</tr>
+
+<!-- RISK-004 -->
+<tr data-cat="Organizational" data-status="Open" data-score="9" data-score-level="critical">
+  <td class="risk-id">RISK-004</td>
+  <td><span class="cat cat-organizational">Organizational</span></td>
+  <td class="desc">TU Committee unavailable for milestone sign-off — payment delays of up to 30 days per milestone</td>
+  <td><span class="badge prob-medium">Medium</span></td>
+  <td><span class="badge impact-critical">Critical</span></td>
+  <td class="score-cell">
+    <div class="score-critical">
+      <span class="score-num">9</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:60%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">At kickoff meeting, secure confirmed calendar dates for all 4 milestone review meetings. Send formal calendar invitations immediately. Remind committee chair 3 weeks and 1 week before each milestone deadline.</td>
+  <td>Contractor PM</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Committee review meeting not scheduled 3 weeks before milestone due date</td>
+</tr>
+
+<!-- RISK-005 -->
+<tr data-cat="Organizational" data-status="Open" data-score="12" data-score-level="critical">
+  <td class="risk-id">RISK-005</td>
+  <td><span class="cat cat-organizational">Organizational</span></td>
+  <td class="desc">Verbal scope creep via informal requests — undocumented features added without Change Request process</td>
+  <td><span class="badge prob-high">High</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-critical">
+      <span class="score-num">12</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:80%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Enforce Change Management Plan strictly from Day 1. All requests must follow formal CR process. Meeting minutes signed by both parties after every meeting. Train TU stakeholders on CR process at kickoff. Politely redirect all verbal requests to formal CR.</td>
+  <td>Contractor PM</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Any request made verbally or via chat without CR reference number</td>
+</tr>
+
+<!-- RISK-006 -->
+<tr data-cat="Technical" data-status="Open" data-score="5" data-score-level="high">
+  <td class="risk-id">RISK-006</td>
+  <td><span class="cat cat-technical">Technical</span></td>
+  <td class="desc">PDPA non-compliance discovered late in development — costly redesign required or regulatory risk</td>
+  <td><span class="badge prob-low">Low</span></td>
+  <td><span class="badge impact-critical">Critical</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">5</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:33%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Conduct PDPA compliance checklist review at three checkpoints: M1 (design stage), M2 (development), M3 (UAT). Checklist must cover Consent Management UI, Data Subject Rights portal, Audit Log, Data Retention Policy, and Encryption at rest and in transit. Recommend independent legal review before Go-Live.</td>
+  <td>Tech Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Missing Consent Management or Data Subject Rights UI in design review</td>
+</tr>
+
+<!-- RISK-007 -->
+<tr data-cat="Technical" data-status="Open" data-score="9" data-score-level="critical">
+  <td class="risk-id">RISK-007</td>
+  <td><span class="cat cat-technical">Technical</span></td>
+  <td class="desc">UAT Critical/Major bugs blocking M3 milestone payment — project stalled at final stage</td>
+  <td><span class="badge prob-medium">Medium</span></td>
+  <td><span class="badge impact-critical">Critical</span></td>
+  <td class="score-cell">
+    <div class="score-critical">
+      <span class="score-num">9</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:60%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Define bug severity classification criteria at M1 and obtain client signature of agreement. Conduct minimum 2 rounds of internal QA testing before handing to TU for UAT. Reserve minimum 14 days buffer in schedule for bug fixing between UAT start and M3 deadline.</td>
+  <td>QA Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">More than 5 Critical bugs identified in first round of UAT</td>
+</tr>
+
+<!-- RISK-008 -->
+<tr data-cat="Technical" data-status="Open" data-score="6" data-score-level="high">
+  <td class="risk-id">RISK-008</td>
+  <td><span class="cat cat-technical">Technical</span></td>
+  <td class="desc">Cloud infrastructure cost overrun — ฿400,000 budget insufficient to cover 20-month operating period</td>
+  <td><span class="badge prob-medium">Medium</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">6</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:40%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Budget of ฿400,000 covers development environment (8 months) plus Year 1 production (12 months) = 20 months total. Monitor monthly cloud spend against ฿20,000/month threshold. Year 2–3 cloud costs are TU's responsibility per TOR — plan formal infrastructure handover and cost briefing for TU at Go-Live.</td>
+  <td>DevOps Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Monthly cloud cost exceeds ฿20,000 in any single month</td>
+</tr>
+
+<!-- RISK-009 -->
+<tr data-cat="Legal" data-status="Open" data-score="5" data-score-level="high">
+  <td class="risk-id">RISK-009</td>
+  <td><span class="cat cat-legal">Legal</span></td>
+  <td class="desc">PDPA audit by PDPC (Personal Data Protection Committee) — regulatory enforcement action against TU or contractor</td>
+  <td><span class="badge prob-low">Low</span></td>
+  <td><span class="badge impact-critical">Critical</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">5</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:33%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Implement all PDPA requirements explicitly listed in TOR Section 3.8: Consent Management module, Data Subject Rights portal (access, rectify, erase, portability), comprehensive Audit Log, Data Retention Policy with auto-deletion, AES-256 encryption at rest, TLS 1.3 in transit. Document all implementations for audit evidence.</td>
+  <td>Tech Lead + Legal</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Any data subject rights complaint or inquiry received by TU</td>
+</tr>
+
+<!-- RISK-010 -->
+<tr data-cat="Technical" data-status="Open" data-score="6" data-score-level="high">
+  <td class="risk-id">RISK-010</td>
+  <td><span class="cat cat-technical">Technical</span></td>
+  <td class="desc">Production instability resetting 7-day continuous stability counter — delaying M4 final payment</td>
+  <td><span class="badge prob-medium">Medium</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">6</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:40%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Perform thorough load testing before Go-Live simulating 2,000 users/day and 500 concurrent users per TOR requirements. Set up automated monitoring with alerting. Prepare documented rollback plan before Go-Live. Define "stability" criteria and uptime measurement methodology with TU at M3.</td>
+  <td>DevOps Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Error rate exceeds 0.1% or any unplanned downtime on staging environment</td>
+</tr>
+
+<!-- RISK-011 -->
+<tr data-cat="Legal" data-status="Open" data-score="5" data-score-level="high">
+  <td class="risk-id">RISK-011</td>
+  <td><span class="cat cat-legal">Legal</span></td>
+  <td class="desc">IP/source code ownership dispute at handover — contractor claims proprietary rights to components</td>
+  <td><span class="badge prob-low">Low</span></td>
+  <td><span class="badge impact-critical">Critical</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">5</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:33%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">TOR Section 13 is unambiguous — Thammasat University is sole owner of all source code, documentation, and work products. Use only open-source frameworks with permissive licenses (MIT, Apache 2.0). Document all third-party open-source licenses in Software Bill of Materials (SBOM). Deliver complete source code with full git history at each milestone.</td>
+  <td>Legal / Contractor PM</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Any proprietary vendor dependency or licensed framework identified in tech stack</td>
+</tr>
+
+<!-- RISK-012 -->
+<tr data-cat="Organizational" data-status="Open" data-score="6" data-score-level="high">
+  <td class="risk-id">RISK-012</td>
+  <td><span class="cat cat-organizational">Organizational</span></td>
+  <td class="desc">Thai language documentation effort underestimated — all deliverables required in Thai per TOR 8.2</td>
+  <td><span class="badge prob-high">High</span></td>
+  <td><span class="badge impact-medium">Medium</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">6</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:40%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Assign a dedicated Thai technical writer from Day 1 — do not treat documentation as end-of-project task. All technical documents, user manuals, and training materials must be drafted in Thai from the start. Budget 20% additional effort for all documentation tasks. Review a sample document with TU at M1 to confirm format and language standard meets expectations.</td>
+  <td>Documentation Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Any draft document submitted to TU written in English instead of Thai</td>
+</tr>
+
+<!-- RISK-013 -->
+<tr data-cat="Financial" data-status="Open" data-score="2" data-score-level="low">
+  <td class="risk-id">RISK-013</td>
+  <td><span class="cat cat-financial">Financial</span></td>
+  <td class="desc">Cloud vendor price increase or exchange rate movement impacting infrastructure budget</td>
+  <td><span class="badge prob-low">Low</span></td>
+  <td><span class="badge impact-low">Low</span></td>
+  <td class="score-cell">
+    <div class="score-low">
+      <span class="score-num">2</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:13%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Lock in cloud pricing using reserved instance commitments where cost-effective. Prefer Thai Baht-denominated cloud services (AWS Asia Pacific Bangkok, Azure Thailand) to eliminate USD/THB currency risk. Review cloud pricing quarterly. Include 10% contingency in monthly cloud budget.</td>
+  <td>Finance</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Cloud provider announces price increase or significant THB/USD exchange rate movement (&gt;5%)</td>
+</tr>
+
+<!-- RISK-014 -->
+<tr data-cat="Technical" data-status="Open" data-score="6" data-score-level="high">
+  <td class="risk-id">RISK-014</td>
+  <td><span class="cat cat-technical">Technical</span></td>
+  <td class="desc">Source system data quality issues during migration — inconsistent or incomplete student/course records</td>
+  <td><span class="badge prob-medium">Medium</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-high">
+      <span class="score-num">6</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:40%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Request sample data export from Registrar system by Day 30 — minimum 1,000 student records. Conduct formal data quality assessment before committing to migration approach. Document all data anomalies found. Budget explicit effort for data cleansing. Define data acceptance criteria with TU before migration begins. TU is responsible for correcting source data issues.</td>
+  <td>Data Lead</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Missing, inconsistent, or duplicate student ID formats found in sample data</td>
+</tr>
+
+<!-- RISK-015 -->
+<tr data-cat="Organizational" data-status="Open" data-score="3" data-score-level="medium">
+  <td class="risk-id">RISK-015</td>
+  <td><span class="cat cat-organizational">Organizational</span></td>
+  <td class="desc">Key developer leaves during project — critical knowledge lost, schedule impact on remaining team</td>
+  <td><span class="badge prob-low">Low</span></td>
+  <td><span class="badge impact-high">High</span></td>
+  <td class="score-cell">
+    <div class="score-medium">
+      <span class="score-num">3</span>
+      <span class="score-bar-wrap"><span class="score-bar" style="width:20%"></span></span>
+    </div>
+  </td>
+  <td class="mitig">Document all architecture decisions in Architecture Decision Records (ADRs) from Day 1. No single-point-of-knowledge allowed on any critical module — every module must have at least one backup developer. Conduct monthly internal knowledge-sharing sessions. Maintain comprehensive code comments and developer wiki. Require knowledge transfer documentation before any team member exits.</td>
+  <td>Contractor PM</td>
+  <td><span class="status status-open">Open</span></td>
+  <td class="warning">Developer resignation letter received or early signs of disengagement identified</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════ RISK MATRIX -->
+<div class="matrix-section">
+  <div class="section-heading">Risk Matrix — Probability vs. Impact Heat Map</div>
+  <p class="sub" style="padding:0 0 20px">Each cell shows Risk IDs plotted at the intersection of their Probability (vertical) and Impact (horizontal) scores. Darker red = higher risk zone.</p>
+
+  <div class="matrix-wrap">
+    <div class="y-axis-label">Probability →</div>
+    <div class="matrix-container">
+      <div class="matrix-grid" id="matrixGrid">
+        <!-- Row 5: Very High probability -->
+        <div class="matrix-label">Very High (5)</div>
+        <div class="matrix-cell heat-3"></div>
+        <div class="matrix-cell heat-3"></div>
+        <div class="matrix-cell heat-4"></div>
+        <div class="matrix-cell heat-5"></div>
+        <div class="matrix-cell heat-5"></div>
+
+        <!-- Row 4: High probability -->
+        <div class="matrix-label">High (4)</div>
+        <div class="matrix-cell heat-2"></div>
+        <div class="matrix-cell heat-3"></div>
+        <div class="matrix-cell heat-4"><span class="risk-dot" title="RISK-005: Verbal scope creep">R-005</span></div>
+        <div class="matrix-cell heat-4"><span class="risk-dot" title="RISK-002: TUXSA API delay">R-002</span></div>
+        <div class="matrix-cell heat-5"><span class="risk-dot" title="RISK-001: Registrar API delay">R-001</span> <span class="risk-dot" title="RISK-012: Thai docs effort">R-012</span></div>
+
+        <!-- Row 3: Medium probability -->
+        <div class="matrix-label">Medium (3)</div>
+        <div class="matrix-cell heat-1"></div>
+        <div class="matrix-cell heat-2"><span class="risk-dot" title="RISK-015: Developer leaves">R-015</span></div>
+        <div class="matrix-cell heat-3"><span class="risk-dot" title="RISK-003: TU-NEXT format">R-003</span> <span class="risk-dot" title="RISK-008: Cloud cost">R-008</span> <span class="risk-dot" title="RISK-010: Stability counter">R-010</span> <span class="risk-dot" title="RISK-014: Data quality">R-014</span></div>
+        <div class="matrix-cell heat-4"></div>
+        <div class="matrix-cell heat-4"><span class="risk-dot" title="RISK-004: Committee sign-off">R-004</span> <span class="risk-dot" title="RISK-007: UAT bugs">R-007</span></div>
+
+        <!-- Row 2: Low probability -->
+        <div class="matrix-label">Low (2)</div>
+        <div class="matrix-cell heat-1"><span class="risk-dot" title="RISK-013: Cloud price change">R-013</span></div>
+        <div class="matrix-cell heat-1"></div>
+        <div class="matrix-cell heat-2"></div>
+        <div class="matrix-cell heat-3"><span class="risk-dot" title="RISK-006: PDPA compliance">R-006</span> <span class="risk-dot" title="RISK-009: PDPC audit">R-009</span> <span class="risk-dot" title="RISK-011: IP dispute">R-011</span></div>
+        <div class="matrix-cell heat-3"></div>
+
+        <!-- Row 1: Very Low probability -->
+        <div class="matrix-label">Very Low (1)</div>
+        <div class="matrix-cell heat-1"></div>
+        <div class="matrix-cell heat-1"></div>
+        <div class="matrix-cell heat-1"></div>
+        <div class="matrix-cell heat-2"></div>
+        <div class="matrix-cell heat-2"></div>
+
+        <!-- Column labels -->
+        <div class="matrix-cell matrix-corner" style="background:transparent;border:none;"></div>
+        <div class="matrix-col-label">Low (1)</div>
+        <div class="matrix-col-label">Medium (2)</div>
+        <div class="matrix-col-label">High (3)</div>
+        <div class="matrix-col-label">Critical (4)</div>
+        <div class="matrix-col-label">Critical+ (5)</div>
+      </div>
+      <div class="x-axis-label">← Impact →</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; align-items:center;">
+    <span style="font-size:11px; color:#6677aa;">Zone legend:</span>
+    <span style="background:#0d2a0d; color:#69db7c; font-size:10px; padding:4px 10px; border-radius:4px;">Very Low Risk</span>
+    <span style="background:#1a3a00; color:#a9e34b; font-size:10px; padding:4px 10px; border-radius:4px;">Low Risk</span>
+    <span style="background:#3d3000; color:#ffd666; font-size:10px; padding:4px 10px; border-radius:4px;">Medium Risk</span>
+    <span style="background:#4a2500; color:#ffa94d; font-size:10px; padding:4px 10px; border-radius:4px;">High Risk</span>
+    <span style="background:#4a0a0a; color:#ff6b6b; font-size:10px; padding:4px 10px; border-radius:4px;">Critical Risk</span>
+  </div>
+</div>
+
+<div style="height:40px;"></div>
+
+<script>
+// ── FILTER LOGIC ────────────────────────────────────────────────
+let activeCat = 'all';
+let activeStatus = 'all';
+let activeScore = 'all';
+
+function filterTable(type, value, btn) {
+  if (type === 'cat')        { activeCat    = value; }
+  else if (type === 'status'){ activeStatus = value; }
+  else if (type === 'score-level') { activeScore = value; }
+
+  // Update button active state within same filter group
+  const group = btn.dataset.group || type;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    const bGroup = b.dataset.group || b.getAttribute('onclick').match(/'([^']+)',/)[1];
+    if (bGroup === group) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+
+  const rows = document.querySelectorAll('#riskTable tbody tr');
+  let visible = 0;
+  rows.forEach(row => {
+    const matchCat    = activeCat === 'all'    || row.dataset.cat === activeCat;
+    const matchStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
+    const matchScore  = activeScore === 'all'  || row.dataset.scoreLevel === activeScore;
+    if (matchCat && matchStatus && matchScore) {
+      row.classList.remove('hidden');
+      visible++;
+    } else {
+      row.classList.add('hidden');
+    }
+  });
+  document.getElementById('totalCount').textContent = visible;
+  updateStats();
+}
+
+// ── STATS ───────────────────────────────────────────────────────
+function updateStats() {
+  const rows = document.querySelectorAll('#riskTable tbody tr:not(.hidden)');
+  let crit=0, high=0, med=0, open=0;
+  rows.forEach(r => {
+    const lvl = r.dataset.scoreLevel;
+    if (lvl === 'critical') crit++;
+    else if (lvl === 'high') high++;
+    else if (lvl === 'medium') med++;
+    if (r.dataset.status === 'Open') open++;
+  });
+  document.getElementById('critCount').textContent = crit;
+  document.getElementById('highCount').textContent  = high;
+  document.getElementById('medCount').textContent   = med;
+  document.getElementById('openCount').textContent  = open;
+}
+
+// Fix: set data-score-level on all rows from data attribute
+document.querySelectorAll('#riskTable tbody tr').forEach(row => {
+  row.dataset.scoreLevel = row.getAttribute('data-score-level');
+});
+
+updateStats();
+</script>
+</body>
+</html>

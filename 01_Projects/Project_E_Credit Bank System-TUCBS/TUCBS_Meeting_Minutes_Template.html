@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUCBS — Meeting Minutes Template</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f4f6f9;
+    color: #1a2b4a;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ─── SCREEN TOOLBAR ─────────────────────────────────── */
+  .toolbar {
+    background: #1a2b4a;
+    color: #fff;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .toolbar-title { font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }
+  .toolbar-sub   { font-size: 11px; color: #8aacdd; margin-top: 1px; }
+  .toolbar-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 7px 16px; border-radius: 5px; font-size: 12px;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: #253a60; color: #c8d8ff; border: 1px solid #3a5080; }
+  .btn-secondary:hover { background: #2d4a78; }
+  .btn-outline { background: transparent; color: #8aacdd; border: 1px solid #3a5080; }
+  .btn-outline:hover { background: #253a60; color: #fff; }
+
+  /* ─── DOCUMENT WRAPPER ───────────────────────────────── */
+  .doc-wrap {
+    max-width: 860px;
+    margin: 28px auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 2px 16px rgba(26,43,74,0.10);
+    overflow: hidden;
+  }
+
+  /* ─── DOCUMENT HEADER ────────────────────────────────── */
+  .doc-header {
+    background: #1a2b4a;
+    color: #fff;
+    padding: 28px 36px 22px;
+  }
+  .doc-header-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  .doc-title { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+  .doc-subtitle { font-size: 12px; color: #8aacdd; margin-top: 3px; }
+
+  .doc-number-box {
+    background: #253a60;
+    border: 1px solid #3a5080;
+    border-radius: 6px;
+    padding: 10px 16px;
+    text-align: right;
+    min-width: 220px;
+  }
+  .doc-number-label { font-size: 10px; color: #8aacdd; text-transform: uppercase; letter-spacing: 0.8px; }
+  .doc-number-value { font-size: 16px; font-weight: 700; color: #fff; margin-top: 2px; font-family: 'Courier New', monospace; }
+  .doc-number-date  { font-size: 10px; color: #8aacdd; margin-top: 2px; }
+
+  /* ─── MEETING TYPE ───────────────────────────────────── */
+  .meeting-type-bar {
+    background: #0f1e38;
+    padding: 12px 36px;
+    border-bottom: 1px solid #1a3060;
+  }
+  .meeting-type-bar label { font-size: 11px; color: #8aacdd; margin-right: 6px; text-transform: uppercase; letter-spacing: 0.7px; }
+  .type-options { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+  .type-opt { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .type-opt input[type="checkbox"] { width: 14px; height: 14px; accent-color: #2563eb; cursor: pointer; }
+  .type-opt span { font-size: 12px; color: #c8d8ff; }
+
+  /* ─── BODY ───────────────────────────────────────────── */
+  .doc-body { padding: 28px 36px; }
+
+  /* ─── SECTION ────────────────────────────────────────── */
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #1a2b4a;
+    border-bottom: 2px solid #1a2b4a;
+    padding-bottom: 5px;
+    margin-bottom: 12px;
+  }
+  .section-title.alert { color: #c0392b; border-color: #c0392b; }
+
+  /* ─── FIELD GRID ─────────────────────────────────────── */
+  .field-grid { display: grid; gap: 10px 20px; }
+  .field-grid-2 { grid-template-columns: 1fr 1fr; }
+  .field-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-size: 10px; color: #6677aa; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600; }
+  .field input, .field select, .field textarea {
+    border: 1px solid #d0d8e8;
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: #1a2b4a;
+    font-family: inherit;
+    background: #f8fafc;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: #2563eb; background: #fff;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+
+  /* ─── TABLES ─────────────────────────────────────────── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th {
+    background: #1a2b4a; color: #c8d8ff;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 8px 10px; text-align: left; font-weight: 600;
+  }
+  .data-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e8edf5;
+    vertical-align: top;
+  }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table tbody tr:nth-child(even) td { background: #f8fafc; }
+  .data-table input, .data-table select, .data-table textarea {
+    border: 1px solid #d0d8e8; border-radius: 3px;
+    padding: 5px 7px; font-size: 12px; width: 100%;
+    font-family: inherit; color: #1a2b4a; background: #fff;
+  }
+  .data-table input:focus, .data-table select:focus, .data-table textarea:focus {
+    outline: none; border-color: #2563eb;
+  }
+  .data-table textarea { min-height: 44px; resize: vertical; }
+
+  .add-row-btn {
+    margin-top: 8px;
+    background: none;
+    border: 1px dashed #8aacdd;
+    color: #2563eb;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .add-row-btn:hover { background: #e8f0ff; border-style: solid; }
+
+  .remove-btn {
+    background: none; border: none;
+    color: #c0392b; font-size: 16px; cursor: pointer;
+    padding: 2px 6px; border-radius: 3px; line-height: 1;
+  }
+  .remove-btn:hover { background: #fde8e8; }
+
+  /* ─── AGENDA ITEMS ───────────────────────────────────── */
+  .agenda-item {
+    border: 1px solid #d0d8e8;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .agenda-header {
+    background: #eef2f9;
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    user-select: none;
+  }
+  .agenda-header:hover { background: #dce6f5; }
+  .agenda-num {
+    background: #1a2b4a; color: #fff;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .agenda-title-input {
+    flex: 1; border: none; background: transparent;
+    font-size: 12px; color: #1a2b4a; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .agenda-title-input:focus { outline: none; cursor: text; }
+  .agenda-toggle { color: #6677aa; font-size: 12px; transition: transform 0.2s; }
+  .agenda-toggle.open { transform: rotate(180deg); }
+  .agenda-body {
+    padding: 12px 16px;
+    display: none;
+  }
+  .agenda-body.open { display: block; }
+  .agenda-body .field { margin-bottom: 8px; }
+
+  /* ─── SCOPE CHANGE ───────────────────────────────────── */
+  .scope-alert-box {
+    border: 2px solid #c0392b;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .scope-alert-header {
+    background: #c0392b;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .scope-alert-desc {
+    background: #fff9f9;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #7a1a1a;
+    border-bottom: 1px solid #f0d0d0;
+    font-style: italic;
+  }
+  .scope-alert-body { padding: 12px 14px; }
+
+  /* ─── PRIORITY BADGES ────────────────────────────────── */
+  select.priority option[value="High"]   { color: #c0392b; }
+  select.priority option[value="Medium"] { color: #d97706; }
+  select.priority option[value="Low"]    { color: #059669; }
+
+  /* ─── SIGNATURE BLOCK ────────────────────────────────── */
+  .sig-block {
+    background: #f4f6f9;
+    border: 1px solid #d0d8e8;
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .sig-title { font-size: 12px; font-weight: 700; color: #1a2b4a; margin-bottom: 12px; }
+  .sig-line-wrap { display: flex; gap: 40px; flex-wrap: wrap; }
+  .sig-line { flex: 1; min-width: 200px; }
+  .sig-name-field {
+    border: none; border-bottom: 1px solid #1a2b4a;
+    width: 100%; padding: 4px 0; font-size: 13px;
+    font-family: inherit; color: #1a2b4a; background: transparent;
+  }
+  .sig-name-field:focus { outline: none; border-bottom-color: #2563eb; }
+  .sig-label { font-size: 10px; color: #6677aa; margin-top: 3px; }
+  .sig-date-field {
+    border: none; border-bottom: 1px solid #aab8cc;
+    width: 140px; padding: 4px 0; font-size: 12px;
+    font-family: inherit; color: #1a2b4a; background: transparent;
+    margin-top: 12px;
+  }
+  .sig-date-field:focus { outline: none; border-bottom-color: #2563eb; }
+
+  .correction-notice {
+    background: #fffbea;
+    border: 1px solid #d4a017;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: #7a5c00;
+    margin-top: 12px;
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────────── */
+  .doc-footer {
+    background: #1a2b4a;
+    color: #8aacdd;
+    padding: 12px 36px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10px;
+  }
+  .doc-footer span { font-family: 'Courier New', monospace; }
+
+  /* ─── PRINT STYLES ───────────────────────────────────── */
+  @media print {
+    .toolbar { display: none !important; }
+    body { background: #fff; }
+    .doc-wrap { box-shadow: none; margin: 0; border-radius: 0; max-width: 100%; }
+    .add-row-btn, .remove-btn { display: none; }
+    .agenda-body { display: block !important; }
+    .agenda-toggle { display: none; }
+    .doc-footer { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .doc-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .data-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .scope-alert-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-title.alert { color: #c0392b !important; }
+    @page { margin: 15mm; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ TOOLBAR -->
+<div class="toolbar">
+  <div>
+    <div class="toolbar-title">TUCBS — Meeting Minutes Template</div>
+    <div class="toolbar-sub">Thammasat University Credit Bank System</div>
+  </div>
+  <div class="toolbar-actions">
+    <button class="btn btn-outline" onclick="resetForm()">New Meeting</button>
+    <button class="btn btn-secondary" onclick="addAgendaItem()">+ Add Agenda</button>
+    <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ DOCUMENT -->
+<div class="doc-wrap">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-header-top">
+      <div>
+        <div class="doc-title">Meeting Minutes — TUCBS Project</div>
+        <div class="doc-subtitle">Thammasat University Credit Bank System &nbsp;|&nbsp; ฿7,605,000 &nbsp;|&nbsp; 240-Day Project</div>
+      </div>
+      <div class="doc-number-box">
+        <div class="doc-number-label">Meeting Number</div>
+        <div class="doc-number-value" id="meetingNumber">MM-TUCBS-2026-001</div>
+        <div class="doc-number-date" id="footerDateDisplay">Generated: —</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEETING TYPE -->
+  <div class="meeting-type-bar">
+    <label>Meeting Type:</label>
+    <div class="type-options">
+      <label class="type-opt"><input type="checkbox" name="mtype" value="Kickoff"> <span>Kickoff</span></label>
+      <label class="type-opt"><input type="checkbox" name="mtype" value="Weekly"> <span>Weekly Progress</span></label>
+      <label class="type-opt"><input type="checkbox" name="mtype" value="Milestone"> <span>Milestone Review</span></label>
+      <label class="type-opt"><input type="checkbox" name="mtype" value="UAT"> <span>UAT Session</span></label>
+      <label class="type-opt"><input type="checkbox" name="mtype" value="Emergency"> <span>Emergency</span></label>
+      <label class="type-opt"><input type="checkbox" name="mtype" value="Other"> <span>Other:</span>
+        <input type="text" id="otherType" placeholder="specify" style="border:none;border-bottom:1px solid #8aacdd;background:transparent;color:#c8d8ff;width:100px;font-size:12px;padding:2px 4px;">
+      </label>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="doc-body">
+
+    <!-- ── 1. MEETING DETAILS ──────────────────────────── -->
+    <div class="section">
+      <div class="section-title">1. Meeting Details</div>
+      <div class="field-grid field-grid-2" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Meeting Number</label>
+          <input type="text" id="meetingNumberInput" placeholder="MM-TUCBS-YYYY-NNN" oninput="syncMeetingNumber(this.value)">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="meetingDate" onchange="updateFooter()">
+        </div>
+      </div>
+      <div class="field-grid field-grid-3" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Start Time</label>
+          <input type="time" id="startTime">
+        </div>
+        <div class="field">
+          <label>End Time</label>
+          <input type="time" id="endTime">
+        </div>
+        <div class="field">
+          <label>Location / Platform</label>
+          <input type="text" placeholder="e.g. TU Meeting Room 3 / MS Teams">
+        </div>
+      </div>
+      <div class="field-grid field-grid-2">
+        <div class="field">
+          <label>Chair / Chairperson</label>
+          <input type="text" placeholder="Full name and position">
+        </div>
+        <div class="field">
+          <label>Minute Taker</label>
+          <input type="text" placeholder="Full name and position">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 2. ATTENDEES ────────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">2. Attendees</div>
+      <table class="data-table" id="attendeesTable">
+        <thead>
+          <tr>
+            <th style="width:30px;">#</th>
+            <th>Full Name</th>
+            <th>Organization</th>
+            <th>Role / Position</th>
+            <th style="width:100px;">Signature</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="attendeesBody">
+          <tr>
+            <td>1</td>
+            <td><input type="text" placeholder="Name"></td>
+            <td><input type="text" placeholder="TU / Contractor / Other"></td>
+            <td><input type="text" placeholder="Role"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><input type="text" placeholder="Name"></td>
+            <td><input type="text" placeholder="TU / Contractor / Other"></td>
+            <td><input type="text" placeholder="Role"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><input type="text" placeholder="Name"></td>
+            <td><input type="text" placeholder="TU / Contractor / Other"></td>
+            <td><input type="text" placeholder="Role"></td>
+            <td><input type="text" placeholder="—"></td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="add-row-btn" onclick="addAttendee()">+ Add Attendee</button>
+
+      <div style="margin-top:14px;">
+        <div class="field-grid field-grid-2">
+          <div class="field">
+            <label>Absentees (excused)</label>
+            <textarea placeholder="Names of invited participants who sent apologies"></textarea>
+          </div>
+          <div class="field">
+            <label>Absentees (unexcused)</label>
+            <textarea placeholder="Names of invited participants with no prior notice"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. AGENDA ───────────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">3. Agenda Items</div>
+      <div id="agendaContainer">
+        <!-- Pre-filled agenda items -->
+        <div class="agenda-item">
+          <div class="agenda-header" onclick="toggleAgenda(this)">
+            <div class="agenda-num">1</div>
+            <input class="agenda-title-input" type="text" placeholder="Agenda item title" value="Review of previous meeting action items" onclick="event.stopPropagation()">
+            <span class="agenda-toggle open">▼</span>
+          </div>
+          <div class="agenda-body open">
+            <div class="field" style="margin-bottom:8px;">
+              <label>Presenter</label>
+              <input type="text" placeholder="Name">
+            </div>
+            <div class="field">
+              <label>Time Allocated</label>
+              <input type="text" placeholder="e.g. 10 minutes">
+            </div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-header" onclick="toggleAgenda(this)">
+            <div class="agenda-num">2</div>
+            <input class="agenda-title-input" type="text" placeholder="Agenda item title" value="Project status update" onclick="event.stopPropagation()">
+            <span class="agenda-toggle open">▼</span>
+          </div>
+          <div class="agenda-body open">
+            <div class="field" style="margin-bottom:8px;">
+              <label>Presenter</label>
+              <input type="text" placeholder="Name">
+            </div>
+            <div class="field">
+              <label>Time Allocated</label>
+              <input type="text" placeholder="e.g. 20 minutes">
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="add-row-btn" onclick="addAgendaItem()">+ Add Agenda Item</button>
+    </div>
+
+    <!-- ── 4. DISCUSSION RECORD ───────────────────────── -->
+    <div class="section">
+      <div class="section-title">4. Discussion Record</div>
+      <table class="data-table" id="discussionTable">
+        <thead>
+          <tr>
+            <th style="width:30px;">#</th>
+            <th style="width:140px;">Topic</th>
+            <th>Discussion Summary</th>
+            <th style="width:150px;">Decision Made</th>
+            <th style="width:150px;">Action Required</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="discussionBody">
+          <tr>
+            <td>1</td>
+            <td><input type="text" placeholder="Topic"></td>
+            <td><textarea placeholder="Summary of discussion points, viewpoints raised, and context"></textarea></td>
+            <td><textarea placeholder="Formal decision or resolution reached"></textarea></td>
+            <td><textarea placeholder="Follow-up task required (if any)"></textarea></td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><input type="text" placeholder="Topic"></td>
+            <td><textarea placeholder="Summary of discussion points, viewpoints raised, and context"></textarea></td>
+            <td><textarea placeholder="Formal decision or resolution reached"></textarea></td>
+            <td><textarea placeholder="Follow-up task required (if any)"></textarea></td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="add-row-btn" onclick="addDiscussionRow()">+ Add Discussion Topic</button>
+    </div>
+
+    <!-- ── 5. ACTION ITEMS ─────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">5. Action Items</div>
+      <table class="data-table" id="actionTable">
+        <thead>
+          <tr>
+            <th style="width:40px;">No.</th>
+            <th>Action Item Description</th>
+            <th style="width:130px;">Owner</th>
+            <th style="width:100px;">Due Date</th>
+            <th style="width:80px;">Priority</th>
+            <th style="width:90px;">Status</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="actionBody">
+          <tr>
+            <td>AI-001</td>
+            <td><textarea placeholder="Describe the action item clearly and specifically"></textarea></td>
+            <td><input type="text" placeholder="Name"></td>
+            <td><input type="date"></td>
+            <td>
+              <select class="priority">
+                <option value="">— Select —</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </td>
+            <td>
+              <select>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+                <option value="Blocked">Blocked</option>
+              </select>
+            </td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+          <tr>
+            <td>AI-002</td>
+            <td><textarea placeholder="Describe the action item clearly and specifically"></textarea></td>
+            <td><input type="text" placeholder="Name"></td>
+            <td><input type="date"></td>
+            <td>
+              <select class="priority">
+                <option value="">— Select —</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </td>
+            <td>
+              <select>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+                <option value="Blocked">Blocked</option>
+              </select>
+            </td>
+            <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="add-row-btn" onclick="addActionRow()">+ Add Action Item</button>
+    </div>
+
+    <!-- ── 6. SCOPE CHANGE ALERT ──────────────────────── -->
+    <div class="section">
+      <div class="section-title alert">6. Scope Change Alert</div>
+      <div class="scope-alert-box">
+        <div class="scope-alert-header">
+          ⚠ ATTENTION — Potential Scope Change Items
+        </div>
+        <div class="scope-alert-desc">
+          The following items discussed in this meeting may represent scope changes beyond the original TOR. These items will be submitted as formal Change Requests (CR) and are NOT approved until a signed CR is issued.
+        </div>
+        <div class="scope-alert-body">
+          <table class="data-table" id="scopeTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item Description</th>
+                <th style="width:130px;">CR Number</th>
+                <th style="width:130px;">Submitted By</th>
+                <th style="width:110px;">Target Date</th>
+                <th style="width:36px;"></th>
+              </tr>
+            </thead>
+            <tbody id="scopeBody">
+              <tr>
+                <td>1</td>
+                <td><textarea placeholder="Describe the potential scope change item raised during this meeting"></textarea></td>
+                <td><input type="text" placeholder="CR-TUCBS-[NNN] (to be assigned)"></td>
+                <td><input type="text" placeholder="Name / Organization"></td>
+                <td><input type="date"></td>
+                <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="add-row-btn" onclick="addScopeRow()">+ Add Scope Change Item</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 7. NEXT MEETING ─────────────────────────────── -->
+    <div class="section">
+      <div class="section-title">7. Next Meeting</div>
+      <div class="field-grid field-grid-3">
+        <div class="field">
+          <label>Date</label>
+          <input type="date">
+        </div>
+        <div class="field">
+          <label>Time</label>
+          <input type="time">
+        </div>
+        <div class="field">
+          <label>Location / Platform</label>
+          <input type="text" placeholder="Room / Online link">
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Preliminary Agenda</label>
+        <textarea placeholder="Key topics planned for the next meeting"></textarea>
+      </div>
+    </div>
+
+    <!-- ── 8. FORMAL CLOSURE ──────────────────────────── -->
+    <div class="section">
+      <div class="section-title">8. Formal Closure &amp; Signatures</div>
+
+      <p style="font-size:12px; color:#1a2b4a; margin-bottom:16px; font-style:italic;">
+        These minutes accurately reflect the discussions, decisions, and agreements made at the above meeting.
+        Signing these minutes confirms acceptance of the record as written.
+      </p>
+
+      <div class="sig-block">
+        <div class="sig-title">TU Project Manager (Owner Representative)</div>
+        <div class="sig-line-wrap">
+          <div class="sig-line">
+            <input class="sig-name-field" type="text" placeholder="Full Name">
+            <div class="sig-label">Name</div>
+          </div>
+          <div class="sig-line">
+            <input class="sig-name-field" type="text" placeholder="Position / Title">
+            <div class="sig-label">Position</div>
+          </div>
+          <div class="sig-line" style="min-width:auto; flex:0;">
+            <input class="sig-date-field" type="date">
+            <div class="sig-label">Date Signed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sig-block">
+        <div class="sig-title">Contractor Project Manager</div>
+        <div class="sig-line-wrap">
+          <div class="sig-line">
+            <input class="sig-name-field" type="text" placeholder="Full Name">
+            <div class="sig-label">Name</div>
+          </div>
+          <div class="sig-line">
+            <input class="sig-name-field" type="text" placeholder="Position / Title">
+            <div class="sig-label">Position</div>
+          </div>
+          <div class="sig-line" style="min-width:auto; flex:0;">
+            <input class="sig-date-field" type="date">
+            <div class="sig-label">Date Signed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="correction-notice">
+        <strong>Correction Period:</strong> Any corrections to these minutes must be submitted in writing within <strong>3 business days</strong> of receiving this document.
+        Corrections must be specific (paragraph and line reference) and submitted to the Minute Taker and both signatories.
+        If no corrections are received within 3 business days, these minutes are considered accepted as written.
+      </div>
+    </div>
+
+  </div><!-- /doc-body -->
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <span>Doc No: <span id="footerDocNum">MM-TUCBS-2026-001</span></span>
+    <span>TUCBS Project | Thammasat University | Confidential</span>
+    <span id="footerDate">Generated: —</span>
+  </div>
+
+</div><!-- /doc-wrap -->
+
+<script>
+// ── AUTO-GENERATE MEETING NUMBER ────────────────────────────────
+function generateMeetingNumber() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const seq = String(Math.floor(Math.random() * 899) + 100); // placeholder
+  return `MM-TUCBS-${year}-${seq}`;
+}
+
+function syncMeetingNumber(val) {
+  document.getElementById('meetingNumber').textContent = val || '—';
+  document.getElementById('footerDocNum').textContent  = val || '—';
+}
+
+function updateFooter() {
+  const d = document.getElementById('meetingDate').value;
+  if (d) {
+    const dt = new Date(d);
+    const formatted = dt.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+    document.getElementById('footerDate').textContent = `Date: ${formatted}`;
+    document.getElementById('footerDateDisplay').textContent = `Meeting Date: ${formatted}`;
+
+    // Auto-generate meeting number based on date
+    const year = dt.getFullYear();
+    const existing = document.getElementById('meetingNumberInput').value;
+    if (!existing) {
+      const num = `MM-TUCBS-${year}-001`;
+      document.getElementById('meetingNumberInput').value = num;
+      syncMeetingNumber(num);
+    }
+  }
+}
+
+// ── AGENDA ──────────────────────────────────────────────────────
+let agendaCount = 2;
+function addAgendaItem() {
+  agendaCount++;
+  const c = document.getElementById('agendaContainer');
+  const div = document.createElement('div');
+  div.className = 'agenda-item';
+  div.innerHTML = `
+    <div class="agenda-header" onclick="toggleAgenda(this)">
+      <div class="agenda-num">${agendaCount}</div>
+      <input class="agenda-title-input" type="text" placeholder="Agenda item title" onclick="event.stopPropagation()">
+      <span class="agenda-toggle open">▼</span>
+    </div>
+    <div class="agenda-body open">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Presenter</label>
+        <input type="text" placeholder="Name">
+      </div>
+      <div class="field">
+        <label>Time Allocated</label>
+        <input type="text" placeholder="e.g. 15 minutes">
+      </div>
+    </div>`;
+  c.appendChild(div);
+}
+
+function toggleAgenda(header) {
+  const body   = header.nextElementSibling;
+  const toggle = header.querySelector('.agenda-toggle');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  toggle.classList.toggle('open', !isOpen);
+}
+
+// ── ATTENDEES ───────────────────────────────────────────────────
+let attendeeCount = 3;
+function addAttendee() {
+  attendeeCount++;
+  const tbody = document.getElementById('attendeesBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${attendeeCount}</td>
+    <td><input type="text" placeholder="Name"></td>
+    <td><input type="text" placeholder="TU / Contractor / Other"></td>
+    <td><input type="text" placeholder="Role"></td>
+    <td><input type="text" placeholder="—"></td>
+    <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ── DISCUSSION ──────────────────────────────────────────────────
+let discussionCount = 2;
+function addDiscussionRow() {
+  discussionCount++;
+  const tbody = document.getElementById('discussionBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${discussionCount}</td>
+    <td><input type="text" placeholder="Topic"></td>
+    <td><textarea placeholder="Summary of discussion points"></textarea></td>
+    <td><textarea placeholder="Formal decision reached"></textarea></td>
+    <td><textarea placeholder="Follow-up action required"></textarea></td>
+    <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ── ACTION ITEMS ────────────────────────────────────────────────
+let actionCount = 2;
+function addActionRow() {
+  actionCount++;
+  const num = 'AI-' + String(actionCount).padStart(3,'0');
+  const tbody = document.getElementById('actionBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${num}</td>
+    <td><textarea placeholder="Describe the action item clearly"></textarea></td>
+    <td><input type="text" placeholder="Name"></td>
+    <td><input type="date"></td>
+    <td><select class="priority"><option value="">— Select —</option><option>High</option><option>Medium</option><option>Low</option></select></td>
+    <td><select><option>Pending</option><option>In Progress</option><option>Done</option><option>Blocked</option></select></td>
+    <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ── SCOPE CHANGE ────────────────────────────────────────────────
+let scopeCount = 1;
+function addScopeRow() {
+  scopeCount++;
+  const tbody = document.getElementById('scopeBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${scopeCount}</td>
+    <td><textarea placeholder="Describe the potential scope change item"></textarea></td>
+    <td><input type="text" placeholder="CR-TUCBS-[NNN] (to be assigned)"></td>
+    <td><input type="text" placeholder="Name / Organization"></td>
+    <td><input type="date"></td>
+    <td><button class="remove-btn" onclick="removeRow(this)">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ── GENERIC REMOVE ──────────────────────────────────────────────
+function removeRow(btn) {
+  btn.closest('tr').remove();
+}
+
+// ── RESET ───────────────────────────────────────────────────────
+function resetForm() {
+  if (!confirm('Start a new blank meeting minutes form? All current data will be cleared.')) return;
+  document.querySelectorAll('input[type="text"], input[type="date"], input[type="time"], textarea').forEach(el => el.value = '');
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  document.querySelectorAll('input[name="mtype"]').forEach(el => el.checked = false);
+  document.getElementById('meetingNumber').textContent = '—';
+  document.getElementById('footerDocNum').textContent  = '—';
+}
+
+// ── INIT ────────────────────────────────────────────────────────
+(function() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('meetingDate').value = today;
+  updateFooter();
+})();
+</script>
+</body>
+</html>

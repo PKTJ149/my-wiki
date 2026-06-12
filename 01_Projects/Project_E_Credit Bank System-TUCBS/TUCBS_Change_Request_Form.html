@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUCBS — Change Request Form & Change Log</title>
+<style>
+  :root {
+    --navy: #1a2b4a;
+    --navy-light: #2a3f6b;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --yellow: #ca8a04;
+    --yellow-light: #fef9c3;
+    --orange: #ea580c;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --border: #d1d5db;
+    --text: #111827;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: #e8ecf0;
+    line-height: 1.5;
+  }
+
+  /* ── PAGE WRAPPER ── */
+  .page-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ── PROJECT HEADER ── */
+  .project-header {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 8px 8px 0 0;
+    padding: 20px 28px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .project-header .logo-area h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .project-header .logo-area p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .project-meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #cbd5e1;
+    align-items: flex-start;
+  }
+
+  .project-meta div { display: flex; flex-direction: column; gap: 2px; }
+  .project-meta span.label { color: #94a3b8; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .project-meta span.value { color: #fff; font-weight: 600; }
+
+  /* ── WARNING BOX ── */
+  .warning-box {
+    background: #fff1f2;
+    border-left: 5px solid var(--red);
+    border-radius: 0;
+    padding: 14px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .warning-box .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .warning-box .content strong { color: var(--red); font-size: 13px; display: block; margin-bottom: 3px; }
+  .warning-box .content p { color: #7f1d1d; font-size: 12px; }
+
+  /* ── SCOPE CREEP PANEL ── */
+  .scope-creep-panel {
+    background: #fffbeb;
+    border: 1px solid #fbbf24;
+    border-left: 5px solid #f59e0b;
+    border-radius: 0 0 8px 8px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+  }
+
+  .scope-creep-panel h3 {
+    color: #92400e;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .scope-creep-panel ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 6px;
+  }
+
+  .scope-creep-panel ul li {
+    font-size: 12px;
+    color: #78350f;
+    padding: 6px 10px;
+    background: rgba(251,191,36,0.15);
+    border-radius: 4px;
+    line-height: 1.4;
+  }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .section-title {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title .badge {
+    background: rgba(255,255,255,0.2);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  /* ── FORM ── */
+  .form-body { padding: 24px; }
+
+  .form-row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-row.cols-1 { grid-template-columns: 1fr; }
+
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+
+  .field-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .field-group label .req { color: var(--red); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  textarea,
+  select {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+    transition: border-color 0.15s;
+    width: 100%;
+    background: #fff;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .hint { font-size: 10px; color: var(--gray); margin-top: 2px; }
+
+  /* checkbox groups */
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .checkbox-group input[type="checkbox"],
+  .checkbox-group input[type="radio"] {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    accent-color: var(--navy);
+  }
+
+  /* sub-sections */
+  .sub-section {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .sub-section-title {
+    background: var(--gray-light);
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sub-section-body { padding: 16px; }
+
+  /* approval authority box */
+  .approval-authority-box {
+    background: var(--blue-light);
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+
+  .approval-authority-box h4 {
+    color: var(--navy);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+  }
+
+  .authority-table { width: 100%; border-collapse: collapse; }
+  .authority-table td {
+    padding: 5px 10px;
+    border: 1px solid #bfdbfe;
+    background: rgba(255,255,255,0.7);
+    font-size: 12px;
+    vertical-align: top;
+  }
+
+  .authority-table td:first-child { color: var(--navy); font-weight: 600; white-space: nowrap; }
+  .authority-table td:last-child { color: #1e40af; }
+
+  .authority-highlight {
+    background: var(--navy) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+  }
+
+  /* signature table */
+  .sig-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .sig-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 11px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .sig-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    vertical-align: top;
+    font-size: 12px;
+  }
+
+  .sig-table td input[type="text"],
+  .sig-table td input[type="date"] {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .sig-line {
+    border-bottom: 1px solid #9ca3af;
+    min-height: 36px;
+    margin: 4px 0;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 4px;
+    color: var(--gray);
+    font-size: 11px;
+    font-style: italic;
+  }
+
+  .decision-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .d-badge {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .d-badge.approve { border-color: var(--green); color: var(--green); }
+  .d-badge.approve.active { background: var(--green); color: #fff; }
+  .d-badge.reject { border-color: var(--red); color: var(--red); }
+  .d-badge.reject.active { background: var(--red); color: #fff; }
+  .d-badge.defer { border-color: #2563eb; color: #2563eb; }
+  .d-badge.defer.active { background: #2563eb; color: #fff; }
+  .d-badge.modify { border-color: var(--orange); color: var(--orange); }
+  .d-badge.modify.active { background: var(--orange); color: #fff; }
+
+  /* final status row */
+  .final-status-row {
+    background: var(--gray-light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .final-status-row span { font-size: 11px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 8px; }
+
+  .status-btn {
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .status-btn.approved { background: var(--green-light); color: var(--green); border-color: var(--green); }
+  .status-btn.approved.active { background: var(--green); color: #fff; }
+  .status-btn.rejected { background: var(--red-light); color: var(--red); border-color: var(--red); }
+  .status-btn.rejected.active { background: var(--red); color: #fff; }
+  .status-btn.deferred { background: var(--blue-light); color: #1d4ed8; border-color: #1d4ed8; }
+  .status-btn.deferred.active { background: #1d4ed8; color: #fff; }
+  .status-btn.modified { background: #fff7ed; color: var(--orange); border-color: var(--orange); }
+  .status-btn.modified.active { background: var(--orange); color: #fff; }
+
+  /* print button */
+  .btn-print {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-print:hover { background: var(--navy-light); }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--gray);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-reset:hover { border-color: var(--red); color: var(--red); }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--gray-light);
+  }
+
+  /* ── CHANGE LOG SECTION ── */
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    background: var(--navy-light);
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .stat-item {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 16px;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  .stat-item:last-child { border-right: none; }
+  .stat-item .stat-value { font-size: 22px; font-weight: 700; }
+  .stat-item .stat-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+  .stat-item.total .stat-value { color: #93c5fd; }
+  .stat-item.approved .stat-value { color: #86efac; }
+  .stat-item.rejected .stat-value { color: #fca5a5; }
+  .stat-item.pending .stat-value { color: #fde68a; }
+  .stat-item.cost .stat-value { color: #a5f3fc; font-size: 16px; }
+  .stat-item.days .stat-value { color: #c4b5fd; }
+
+  .log-toolbar {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-add {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.15s;
+  }
+
+  .btn-add:hover { background: #1d4ed8; }
+
+  .log-table-wrap { overflow-x: auto; }
+
+  .log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .log-table thead tr {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .log-table th {
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .log-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  .log-table tbody tr:nth-child(even) { background: #f9fafb; }
+  .log-table tbody tr:hover { background: #eff6ff; }
+
+  .cr-no { font-weight: 700; color: var(--navy); font-family: monospace; font-size: 11px; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  .pill-pending { background: var(--yellow-light); color: var(--yellow); border: 1px solid #fbbf24; }
+  .pill-approved { background: var(--green-light); color: var(--green); border: 1px solid #86efac; }
+  .pill-rejected { background: var(--red-light); color: var(--red); border: 1px solid #fca5a5; }
+  .pill-deferred { background: var(--blue-light); color: #1d4ed8; border: 1px solid #93c5fd; }
+
+  .priority-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .p-critical { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .p-high { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+  .p-medium { background: #fffbeb; color: #a16207; border: 1px solid #fde68a; }
+  .p-low { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+
+  .btn-del-row {
+    background: none;
+    border: none;
+    color: #d1d5db;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    transition: all 0.1s;
+  }
+
+  .btn-del-row:hover { color: var(--red); background: var(--red-light); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h3 { font-size: 15px; font-weight: 700; }
+  .modal-close { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; opacity: 0.7; transition: opacity 0.15s; line-height: 1; }
+  .modal-close:hover { opacity: 1; }
+
+  .modal-body { padding: 20px 24px; }
+  .modal-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    background: var(--gray-light);
+  }
+
+  .btn-save {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-cancel {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--gray);
+  }
+
+  .btn-cancel:hover { border-color: var(--gray); color: var(--text); }
+
+  .modal .form-row { margin-bottom: 14px; }
+  .modal .field-group label { font-size: 11px; }
+
+  /* divider */
+  .form-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 20px 0;
+  }
+
+  /* out-of-scope warning */
+  .oos-warning {
+    display: none;
+    background: var(--red-light);
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    color: var(--red);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: #fff; font-size: 11px; }
+    .page-wrapper { padding: 0; max-width: 100%; }
+    .btn-print, .btn-reset, .btn-add, .log-toolbar .btn-add,
+    .btn-del-row, .section-title .no-print,
+    #section-log { display: none !important; }
+    .section-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    .project-header { border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    input, textarea, select { border: none; background: transparent !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- PROJECT HEADER -->
+  <div class="project-header">
+    <div class="logo-area">
+      <h1>TUCBS — Change Request &amp; Change Log</h1>
+      <p>Thammasat University Credit Bank System | Document Control</p>
+    </div>
+    <div class="project-meta">
+      <div><span class="label">Project</span><span class="value">TUCBS</span></div>
+      <div><span class="label">Contractor</span><span class="value">[Your Company Name]</span></div>
+      <div><span class="label">Client</span><span class="value">Thammasat University</span></div>
+      <div><span class="label">Contract Start</span><span class="value">[Contract Start Date]</span></div>
+      <div><span class="label">TOR Version</span><span class="value">v1.2</span></div>
+    </div>
+  </div>
+
+  <!-- WARNING BOX -->
+  <div class="warning-box">
+    <div class="icon">🚫</div>
+    <div class="content">
+      <strong>SCOPE BASELINE FREEZE — MANDATORY NOTICE</strong>
+      <p>Any work not covered by TOR v1.2 or an <strong>approved CR with client signature</strong> constitutes uncompensated work. <strong>Do NOT start any change work without a signed CR.</strong> Verbal instructions from the client do not constitute an approved change order.</p>
+    </div>
+  </div>
+
+  <!-- SCOPE CREEP WARNING PANEL -->
+  <div class="scope-creep-panel">
+    <h3>⚠ Scope Creep Warning Signs — Act Immediately</h3>
+    <ul>
+      <li>🚩 Client asks for "small additions" verbally in meetings → <strong>Issue CR immediately</strong></li>
+      <li>🚩 "It's already in the TOR" but you can't find the exact section → <strong>Issue CR immediately</strong></li>
+      <li>🚩 New integrations requested beyond Registrar / TUXSA / TU-NEXT → <strong>Issue CR immediately</strong></li>
+      <li>🚩 UI/UX changes requested after M1 wireframes are signed off → <strong>Issue CR immediately</strong></li>
+      <li>🚩 AI features requested (AI is explicitly Phase 2 per TOR 3.12) → <strong>REJECT — reference TOR 3.12</strong></li>
+    </ul>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       SECTION 1: CHANGE REQUEST FORM
+  ════════════════════════════════════════════ -->
+  <div class="section-card" id="section-cr-form">
+    <div class="section-title">
+      Section 1 — Change Request Form (CR Form)
+      <span class="badge no-print">Printable / PDF</span>
+    </div>
+
+    <div class="form-body">
+
+      <!-- Row 1: CR No + Date -->
+      <div class="form-row cols-3">
+        <div class="field-group">
+          <label>CR Number <span class="req">*</span></label>
+          <input type="text" id="cr-number" placeholder="CR-TUCBS-2026-001" />
+          <span class="hint">Format: CR-TUCBS-[YYYY]-[NNN]</span>
+        </div>
+        <div class="field-group">
+          <label>Date Submitted <span class="req">*</span></label>
+          <input type="date" id="cr-date" />
+        </div>
+        <div class="field-group">
+          <label>Priority <span class="req">*</span></label>
+          <div class="checkbox-group" style="padding-top:8px;">
+            <label><input type="radio" name="priority" value="Critical" /> Critical</label>
+            <label><input type="radio" name="priority" value="High" /> High</label>
+            <label><input type="radio" name="priority" value="Medium" /> Medium</label>
+            <label><input type="radio" name="priority" value="Low" /> Low</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Submitted By + Representing -->
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>Submitted By <span class="req">*</span></label>
+          <input type="text" id="submitted-by" placeholder="Full Name / Position / Department" />
+        </div>
+        <div class="field-group">
+          <label>Representing <span class="req">*</span></label>
+          <div class="checkbox-group" style="padding-top:8px;">
+            <label><input type="radio" name="representing" value="TU" /> ☐ Thammasat University (Client)</label>
+            <label><input type="radio" name="representing" value="Contractor" /> ☐ Contractor</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Change Title + TOR Ref -->
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>Change Title <span class="req">*</span></label>
+          <input type="text" id="change-title" placeholder="Brief, specific title of the requested change" />
+        </div>
+        <div class="field-group">
+          <label>Current Scope Reference (TOR Section)</label>
+          <input type="text" id="tor-section" placeholder="e.g. TOR Section 3.5 — if applicable" />
+          <span class="hint">Leave blank if this is a new scope item with no TOR reference</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-row cols-1">
+        <div class="field-group">
+          <label>Description of Requested Change <span class="req">*</span></label>
+          <textarea id="change-description" rows="4" placeholder="Describe exactly what the change is. Be specific — what system component, workflow, or deliverable is affected? What should it do that it currently does not?"></textarea>
+        </div>
+      </div>
+
+      <!-- Justification -->
+      <div class="form-row cols-1">
+        <div class="field-group">
+          <label>Reason / Business Justification <span class="req">*</span></label>
+          <textarea id="justification" rows="3" placeholder="Why is this change needed? What business problem does it solve? Who is affected if it is not done?"></textarea>
+        </div>
+      </div>
+
+      <hr class="form-divider">
+
+      <!-- Out of Scope Check -->
+      <div class="sub-section">
+        <div class="sub-section-title">Out-of-Scope Check (TOR Section 3.12)</div>
+        <div class="sub-section-body">
+          <div class="field-group">
+            <label>Is this item listed in TOR Section 3.12 Out-of-Scope list? <span class="req">*</span></label>
+            <div class="checkbox-group" style="margin-top:6px;">
+              <label><input type="radio" name="oos" value="yes" onchange="toggleOosWarning(true)" /> ☐ Yes — This item is explicitly OUT OF SCOPE</label>
+              <label><input type="radio" name="oos" value="no" onchange="toggleOosWarning(false)" /> ☐ No — This item is NOT in the out-of-scope list</label>
+            </div>
+            <div class="oos-warning" id="oos-warning">
+              🛑 STOP — This request cannot proceed. The item is explicitly excluded under TOR Section 3.12. Issue a formal rejection. Do NOT perform any work related to this request.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Impact Assessment -->
+      <div class="sub-section">
+        <div class="sub-section-title">Impact Assessment</div>
+        <div class="sub-section-body">
+
+          <div class="form-row cols-2">
+            <div class="field-group">
+              <label>Scope Impact</label>
+              <div class="checkbox-group" style="padding-top:6px;">
+                <label><input type="radio" name="scope-impact" value="In Scope" /> In Scope</label>
+                <label><input type="radio" name="scope-impact" value="New Scope" /> New Scope</label>
+                <label><input type="radio" name="scope-impact" value="Scope Reduction" /> Scope Reduction</label>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>PDPA / Compliance Impact</label>
+              <div class="checkbox-group" style="padding-top:6px;">
+                <label><input type="radio" name="pdpa" value="yes" /> ☐ Yes (detail required below)</label>
+                <label><input type="radio" name="pdpa" value="no" /> ☐ No</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row cols-3">
+            <div class="field-group">
+              <label>Schedule Impact</label>
+              <input type="text" id="schedule-impact" placeholder="e.g. +5 days / -2 days / No change" />
+            </div>
+            <div class="field-group">
+              <label>Cost Impact</label>
+              <input type="text" id="cost-impact" placeholder="e.g. +฿30,000 / No change" />
+            </div>
+            <div class="field-group">
+              <label>Affected Milestone(s)</label>
+              <div class="checkbox-group" style="padding-top:6px; flex-wrap:wrap; gap:8px;">
+                <label><input type="checkbox" name="milestone" value="M1" /> M1</label>
+                <label><input type="checkbox" name="milestone" value="M2" /> M2</label>
+                <label><input type="checkbox" name="milestone" value="M3" /> M3</label>
+                <label><input type="checkbox" name="milestone" value="M4" /> M4</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row cols-1">
+            <div class="field-group">
+              <label>Quality Impact / PDPA Detail (if applicable)</label>
+              <textarea id="quality-impact" rows="2" placeholder="Describe quality implications, data privacy concerns, or compliance considerations…"></textarea>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Contractor Assessment -->
+      <div class="sub-section">
+        <div class="sub-section-title">Contractor Assessment &amp; Proposed Solution</div>
+        <div class="sub-section-body">
+
+          <div class="form-row cols-1">
+            <div class="field-group">
+              <label>Proposed Solution / Technical Approach</label>
+              <textarea id="proposed-solution" rows="4" placeholder="Describe the contractor's proposed technical solution, implementation approach, and any dependencies or risks…"></textarea>
+            </div>
+          </div>
+
+          <div class="form-row cols-2">
+            <div class="field-group">
+              <label>Estimated Effort (Person-Days)</label>
+              <input type="number" id="est-effort" placeholder="e.g. 5" min="0" step="0.5" />
+            </div>
+            <div class="field-group">
+              <label>Estimated Additional Cost (THB)</label>
+              <input type="text" id="est-cost" placeholder="e.g. ฿45,000" />
+            </div>
+          </div>
+
+          <div class="form-row cols-1">
+            <div class="field-group">
+              <label>Supporting Documents (list all attached files)</label>
+              <textarea id="supporting-docs" rows="2" placeholder="e.g. 1. Mockup_v2.pdf  2. Technical_Spec_CR003.docx  3. Email_Thread_12Jun2026.pdf"></textarea>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <hr class="form-divider">
+
+      <!-- Approval Authority -->
+      <div class="approval-authority-box">
+        <h4>Approval Authority Reference (TOR)</h4>
+        <table class="authority-table">
+          <tbody>
+            <tr>
+              <td>≤ 3 person-days AND ≤ ฿50,000</td>
+              <td>TU Project Manager — sole approval sufficient</td>
+            </tr>
+            <tr>
+              <td>4 – 14 person-days OR ฿50,001 – ฿200,000</td>
+              <td>TU Project Committee — committee approval required</td>
+            </tr>
+            <tr>
+              <td>&gt; 14 person-days OR &gt; ฿200,000</td>
+              <td>University Executive — executive-level approval required</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Signature Section -->
+      <div class="sub-section">
+        <div class="sub-section-title">Approval Signatures</div>
+        <div class="sub-section-body">
+
+          <table class="sig-table" style="margin-bottom:16px;">
+            <thead>
+              <tr>
+                <th style="width:22%">Role</th>
+                <th>Name / Position</th>
+                <th style="width:22%">Signature</th>
+                <th style="width:16%">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Requestor</strong><br><span style="color:#6b7280;font-size:10px;">Submitted By</span></td>
+                <td><input type="text" placeholder="Full Name / Position" /></td>
+                <td><div class="sig-line">Signature</div></td>
+                <td><input type="date" /></td>
+              </tr>
+              <tr>
+                <td><strong>2. Contractor PM</strong><br><span style="color:#6b7280;font-size:10px;">Reviewed By</span></td>
+                <td><input type="text" placeholder="Full Name / Position" /></td>
+                <td><div class="sig-line">Signature</div></td>
+                <td><input type="date" /></td>
+              </tr>
+              <tr>
+                <td><strong>3. TU Project Manager</strong><br><span style="color:#6b7280;font-size:10px;">Approved / Rejected By</span></td>
+                <td><input type="text" placeholder="Full Name / Position" /></td>
+                <td><div class="sig-line">Signature</div></td>
+                <td><input type="date" /></td>
+              </tr>
+              <tr>
+                <td><strong>4. TU Committee Chair</strong><br><span style="color:#6b7280;font-size:10px;">(If required)</span></td>
+                <td><input type="text" placeholder="Full Name / Position" /></td>
+                <td><div class="sig-line">Signature</div></td>
+                <td><input type="date" /></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- TU PM Decision -->
+          <div class="field-group" style="margin-bottom:16px;">
+            <label>TU Project Manager — Decision</label>
+            <div class="decision-badges" id="pm-decision-badges">
+              <div class="d-badge approve" onclick="toggleDecision(this)">✓ Approve</div>
+              <div class="d-badge reject" onclick="toggleDecision(this)">✗ Reject</div>
+              <div class="d-badge defer" onclick="toggleDecision(this)">⏸ Defer</div>
+              <div class="d-badge modify" onclick="toggleDecision(this)">✎ Modify</div>
+            </div>
+            <input type="text" id="pm-decision-reason" placeholder="Reason for decision (required for Reject / Defer / Modify)" style="margin-top:8px;" />
+          </div>
+
+          <!-- Final Status -->
+          <div class="final-status-row">
+            <span>Final Status:</span>
+            <button class="status-btn approved" onclick="toggleFinalStatus(this)">✓ APPROVED</button>
+            <button class="status-btn rejected" onclick="toggleFinalStatus(this)">✗ REJECTED</button>
+            <button class="status-btn deferred" onclick="toggleFinalStatus(this)">⏸ DEFERRED</button>
+            <button class="status-btn modified" onclick="toggleFinalStatus(this)">✎ MODIFIED</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /form-body -->
+
+    <div class="form-actions no-print">
+      <button class="btn-reset" onclick="resetForm()">↺ Reset Form</button>
+      <button class="btn-print" onclick="window.print()">🖨 Print / Save as PDF</button>
+    </div>
+  </div><!-- /section-card cr-form -->
+
+
+  <!-- ════════════════════════════════════════════
+       SECTION 2: CHANGE LOG TABLE
+  ════════════════════════════════════════════ -->
+  <div class="section-card" id="section-log">
+    <div class="section-title">
+      Section 2 — Change Log Master Tracker
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="stats-bar">
+      <div class="stat-item total"><div class="stat-value" id="stat-total">3</div><div class="stat-label">Total CRs</div></div>
+      <div class="stat-item approved"><div class="stat-value" id="stat-approved">1</div><div class="stat-label">Approved</div></div>
+      <div class="stat-item rejected"><div class="stat-value" id="stat-rejected">1</div><div class="stat-label">Rejected</div></div>
+      <div class="stat-item pending"><div class="stat-value" id="stat-pending">1</div><div class="stat-label">Pending</div></div>
+      <div class="stat-item cost"><div class="stat-value" id="stat-cost">฿15,000</div><div class="stat-label">Total Cost Impact</div></div>
+      <div class="stat-item days"><div class="stat-value" id="stat-days">+2</div><div class="stat-label">Total Day Impact</div></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="log-toolbar no-print">
+      <div style="font-size:12px;color:var(--gray);">Showing <strong id="row-count">3</strong> change requests</div>
+      <button class="btn-add" onclick="openModal()">+ Add New CR</button>
+    </div>
+
+    <!-- Table -->
+    <div class="log-table-wrap">
+      <table class="log-table" id="log-table">
+        <thead>
+          <tr>
+            <th>CR No.</th>
+            <th>Date</th>
+            <th>Change Title</th>
+            <th>Submitted By</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Impact</th>
+            <th>Milestone</th>
+            <th>Decision Date</th>
+            <th>Notes</th>
+            <th class="no-print"></th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody">
+          <!-- Pre-filled rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /section-card log -->
+
+</div><!-- /page-wrapper -->
+
+
+<!-- ── ADD CR MODAL ── -->
+<div class="modal-overlay" id="cr-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add New Change Request to Log</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>CR Number <span class="req">*</span></label>
+          <input type="text" id="m-crno" placeholder="CR-TUCBS-2026-004" />
+        </div>
+        <div class="field-group">
+          <label>Date Submitted</label>
+          <input type="date" id="m-date" />
+        </div>
+      </div>
+      <div class="form-row cols-1">
+        <div class="field-group">
+          <label>Change Title <span class="req">*</span></label>
+          <input type="text" id="m-title" placeholder="Short, specific title of the change" />
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>Submitted By</label>
+          <input type="text" id="m-submittedby" placeholder="Name / Department" />
+        </div>
+        <div class="field-group">
+          <label>Priority</label>
+          <select id="m-priority">
+            <option value="">— Select —</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>Status</label>
+          <select id="m-status">
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Deferred">Deferred</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Milestone Affected</label>
+          <input type="text" id="m-milestone" placeholder="e.g. M2, M3" />
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>Impact — Days</label>
+          <input type="text" id="m-days" placeholder="e.g. +3 days / N/A" />
+        </div>
+        <div class="field-group">
+          <label>Impact — Cost (THB)</label>
+          <input type="text" id="m-cost" placeholder="e.g. +฿20,000 / N/A" />
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="field-group">
+          <label>Decision Date</label>
+          <input type="date" id="m-decisiondate" />
+        </div>
+        <div class="field-group">
+          <label>Notes</label>
+          <input type="text" id="m-notes" placeholder="Short note or rejection reason" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="addCRRow()">Add to Log</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ── Initial Data ──
+const initialRows = [
+  {
+    crno: "CR-TUCBS-2026-001",
+    date: "Day 45",
+    title: "Add email notification for MOU expiry",
+    submittedby: "TU Academic Department",
+    priority: "Low",
+    status: "Approved",
+    impact: "+2 days / +฿15,000",
+    milestone: "M2",
+    decisiondate: "Day 52",
+    notes: "Approved by TU PM. Within threshold."
+  },
+  {
+    crno: "CR-TUCBS-2026-002",
+    date: "Day 89",
+    title: "Add Mobile App for students",
+    submittedby: "TU IT Director",
+    priority: "High",
+    status: "Rejected",
+    impact: "N/A",
+    milestone: "N/A",
+    decisiondate: "Day 91",
+    notes: "REJECTED — Out of Scope (TOR 3.12). Mobile app is Phase 2."
+  },
+  {
+    crno: "CR-TUCBS-2026-003",
+    date: "Day 120",
+    title: "Add bulk import for historical course data",
+    submittedby: "Registrar Office",
+    priority: "Medium",
+    status: "Pending",
+    impact: "TBD",
+    milestone: "M3",
+    decisiondate: "—",
+    notes: "Under contractor assessment."
+  }
+];
+
+function priorityPill(p) {
+  const map = { Critical: "p-critical", High: "p-high", Medium: "p-medium", Low: "p-low" };
+  return `<span class="priority-pill ${map[p] || ""}">${p || "—"}</span>`;
+}
+
+function statusPill(s) {
+  const map = { Pending: "pill-pending", Approved: "pill-approved", Rejected: "pill-rejected", Deferred: "pill-deferred" };
+  const cls = map[s] || "pill-pending";
+  return `<span class="status-pill ${cls}">${s}</span>`;
+}
+
+function renderRow(row, idx) {
+  return `<tr>
+    <td class="cr-no">${row.crno}</td>
+    <td style="white-space:nowrap;">${row.date}</td>
+    <td style="min-width:180px;">${row.title}</td>
+    <td>${row.submittedby}</td>
+    <td>${priorityPill(row.priority)}</td>
+    <td>${statusPill(row.status)}</td>
+    <td style="white-space:nowrap;">${row.impact}</td>
+    <td style="text-align:center;">${row.milestone}</td>
+    <td style="white-space:nowrap;">${row.decisiondate}</td>
+    <td style="min-width:160px;font-size:11px;color:#6b7280;">${row.notes}</td>
+    <td class="no-print"><button class="btn-del-row" onclick="deleteRow(${idx})" title="Remove row">✕</button></td>
+  </tr>`;
+}
+
+let logData = [...initialRows];
+
+function renderTable() {
+  const tbody = document.getElementById("log-tbody");
+  tbody.innerHTML = logData.map((r, i) => renderRow(r, i)).join("");
+  updateStats();
+  document.getElementById("row-count").textContent = logData.length;
+}
+
+function updateStats() {
+  const total = logData.length;
+  const approved = logData.filter(r => r.status === "Approved").length;
+  const rejected = logData.filter(r => r.status === "Rejected").length;
+  const pending = logData.filter(r => r.status === "Pending").length;
+
+  // Cost impact — extract numeric THB values
+  let totalCost = 0;
+  let totalDays = 0;
+  logData.forEach(r => {
+    const costMatch = r.impact.match(/([+-]?)\s*฿\s*([\d,]+)/);
+    if (costMatch) {
+      const sign = costMatch[1] === "-" ? -1 : 1;
+      totalCost += sign * parseInt(costMatch[2].replace(/,/g, ""));
+    }
+    const dayMatch = r.impact.match(/([+-]?\d+)\s*day/i);
+    if (dayMatch) totalDays += parseInt(dayMatch[1]);
+  });
+
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-approved").textContent = approved;
+  document.getElementById("stat-rejected").textContent = rejected;
+  document.getElementById("stat-pending").textContent = pending;
+  document.getElementById("stat-cost").textContent = totalCost === 0 ? "฿0" : (totalCost > 0 ? "+" : "") + "฿" + totalCost.toLocaleString();
+  document.getElementById("stat-days").textContent = totalDays === 0 ? "0" : (totalDays > 0 ? "+" : "") + totalDays;
+}
+
+function deleteRow(idx) {
+  if (confirm("Remove this CR from the log?")) {
+    logData.splice(idx, 1);
+    renderTable();
+  }
+}
+
+// ── Modal ──
+function openModal() {
+  document.getElementById("cr-modal").classList.add("open");
+  // Auto-suggest next CR number
+  const next = String(logData.length + 1).padStart(3, "0");
+  const year = new Date().getFullYear();
+  document.getElementById("m-crno").value = `CR-TUCBS-${year}-${next}`;
+  document.getElementById("m-date").value = new Date().toISOString().slice(0, 10);
+}
+
+function closeModal() {
+  document.getElementById("cr-modal").classList.remove("open");
+}
+
+function addCRRow() {
+  const crno = document.getElementById("m-crno").value.trim();
+  const title = document.getElementById("m-title").value.trim();
+  if (!crno || !title) { alert("CR Number and Change Title are required."); return; }
+
+  const date = document.getElementById("m-date").value || "—";
+  const status = document.getElementById("m-status").value;
+  const days = document.getElementById("m-days").value || "TBD";
+  const cost = document.getElementById("m-cost").value || "TBD";
+  const impact = days !== "TBD" || cost !== "TBD" ? `${days} / ${cost}` : "TBD";
+
+  logData.push({
+    crno,
+    date,
+    title,
+    submittedby: document.getElementById("m-submittedby").value || "—",
+    priority: document.getElementById("m-priority").value || "—",
+    status,
+    impact,
+    milestone: document.getElementById("m-milestone").value || "—",
+    decisiondate: document.getElementById("m-decisiondate").value || "—",
+    notes: document.getElementById("m-notes").value || ""
+  });
+
+  renderTable();
+  closeModal();
+
+  // Clear modal fields
+  ["m-crno","m-date","m-title","m-submittedby","m-days","m-cost","m-milestone","m-decisiondate","m-notes"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("m-priority").value = "";
+  document.getElementById("m-status").value = "Pending";
+}
+
+// Close modal on overlay click
+document.getElementById("cr-modal").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── CR Form helpers ──
+function toggleOosWarning(show) {
+  document.getElementById("oos-warning").style.display = show ? "block" : "none";
+}
+
+function toggleDecision(el) {
+  document.querySelectorAll("#pm-decision-badges .d-badge").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+}
+
+function toggleFinalStatus(el) {
+  document.querySelectorAll(".final-status-row .status-btn").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+}
+
+function resetForm() {
+  if (!confirm("Reset all form fields? This cannot be undone.")) return;
+  document.querySelectorAll("#section-cr-form input[type='text'], #section-cr-form input[type='date'], #section-cr-form input[type='number'], #section-cr-form textarea").forEach(el => el.value = "");
+  document.querySelectorAll("#section-cr-form input[type='radio'], #section-cr-form input[type='checkbox']").forEach(el => el.checked = false);
+  document.querySelectorAll(".d-badge, .status-btn").forEach(el => el.classList.remove("active"));
+  document.getElementById("oos-warning").style.display = "none";
+}
+
+// ── Set today's date on CR form ──
+document.getElementById("cr-date").value = new Date().toISOString().slice(0, 10);
+
+// ── Auto-suggest CR number ──
+const nextCR = String(logData.length + 1).padStart(3, "0");
+document.getElementById("cr-number").placeholder = `CR-TUCBS-${new Date().getFullYear()}-${nextCR}`;
+
+// ── Init ──
+renderTable();
+</script>
+</body>
+</html>
